@@ -201,7 +201,7 @@ test.describe('Settings dialog', () => {
 
 		await page.getByRole('tab', { name: 'Planning' }).click();
 		await expect(page.getByRole('heading', { name: 'Planning' })).toBeVisible();
-		await page.getByRole('button', { name: /90\/20/i }).click();
+		await page.getByRole('radio', { name: /90\/20/i }).click();
 
 		const dialog = await openSettings(page);
 		await expect(dialog.getByLabel('Focus duration').getByRole('slider')).toHaveAttribute(

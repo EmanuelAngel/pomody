@@ -24,17 +24,17 @@ test.describe('Session Planning & Timeline Projection Journey', () => {
 
 		// 4. Verify initial timeline metrics in By Blocks mode
 		await expect(page.getByText('Session Timeline')).toBeVisible();
-		await expect(page.getByRole('button', { name: 'By Blocks' })).toBeVisible();
+		await expect(page.getByRole('radio', { name: 'By Blocks' })).toBeVisible();
 		await expect(page.getByText('Total Focus')).toBeVisible();
 		await expect(page.getByText('Total Breaks')).toBeVisible();
 
 		// 5. Test mode switching to By End Time
-		const byEndTimeButton = page.getByRole('button', { name: 'By End Time' });
+		const byEndTimeButton = page.getByRole('radio', { name: 'By End Time' });
 		await byEndTimeButton.click();
 		await expect(page.getByLabel('Target finish time')).toBeVisible();
 
 		// 6. Switch back to By Blocks mode
-		const byBlocksButton = page.getByRole('button', { name: 'By Blocks' });
+		const byBlocksButton = page.getByRole('radio', { name: 'By Blocks' });
 		await byBlocksButton.click();
 
 		// 7. Slot the task into Block 1 via the timeline Popover picker
