@@ -72,7 +72,7 @@ impl PresenceStatus {
 enum WorkerCommand {
 	SetActivity(PresenceActivityPayload, SyncSender<PresenceStatus>),
 	ClearActivity(SyncSender<PresenceStatus>),
-	Disconnect,
+	Disconnect(SyncSender<()>),
 }
 
 struct WorkerHandle {
@@ -179,7 +179,10 @@ pub fn disconnect() {
 	};
 
 	if let Some(handle) = handle {
-		let _ = handle.tx.send(WorkerCommand::Disconnect);
+		let (reply_tx, reply_rx) = mpsc::sync_channel(1);
+		if handle.tx.send(WorkerCommand::Disconnect(reply_tx)).is_ok() {
+			let _ = reply_rx.recv_timeout(REPLY_TIMEOUT);
+		}
 	}
 
 	manager().set_status(PresenceStatus::Idle);
@@ -288,12 +291,13 @@ fn run_worker(rx: mpsc::Receiver<WorkerCommand>) {
 				manager().set_status(status);
 				let _ = reply.try_send(status);
 			}
-			Some(WorkerCommand::Disconnect) => {
+			Some(WorkerCommand::Disconnect(reply)) => {
 				if let Some(mut existing) = client.take() {
 					let _ = existing.clear_activity();
 					let _ = existing.close();
 				}
 				manager().set_status(PresenceStatus::Idle);
+				let _ = reply.try_send(());
 				break;
 			}
 			None => {
