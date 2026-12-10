@@ -28,6 +28,7 @@ const LARGE_IMAGE_TEXT: &str = "Pomody";
 
 const INITIAL_BACKOFF: Duration = Duration::from_secs(5);
 const MAX_BACKOFF: Duration = Duration::from_secs(60);
+const CONNECTED_CHECK_INTERVAL: Duration = Duration::from_secs(20);
 const REPLY_TIMEOUT: Duration = Duration::from_millis(500);
 
 const STATUS_IDLE: u8 = 0;
@@ -239,8 +240,13 @@ fn run_worker(rx: mpsc::Receiver<WorkerCommand>) {
 	let mut backoff = INITIAL_BACKOFF;
 
 	loop {
-		let received = if desired.is_some() && client.is_none() {
-			match rx.recv_timeout(backoff) {
+		let received = if desired.is_some() {
+			let wait = if client.is_some() {
+				CONNECTED_CHECK_INTERVAL
+			} else {
+				backoff
+			};
+			match rx.recv_timeout(wait) {
 				Ok(cmd) => Some(cmd),
 				Err(RecvTimeoutError::Timeout) => None,
 				Err(RecvTimeoutError::Disconnected) => break,
