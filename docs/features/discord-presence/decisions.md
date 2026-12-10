@@ -4,7 +4,7 @@
 >
 > Milestone 7, P5 del [`roadmap.md`](../../roadmap.md). Origen del ítem: propuesta 4 de [`proposals/vortex-ideas.md`](../../proposals/vortex-ideas.md). Precedente de arquitectura: [`distraction-detector/decisions.md`](../distraction-detector/decisions.md).
 >
-> **Estado:** implementado (pendiente de fijar el Application ID y la clave del asset del Discord Developer Portal, y completar la prueba manual en Windows). No hay `spec.md` todavía: este documento es la única fuente hasta que se escriba.
+> **Estado:** implementado (Application ID `158072526777575` y asset `pomody-logo` configurados; pendiente prueba manual en Windows). No hay `spec.md` todavía: este documento es la única fuente hasta que se escriba.
 
 ---
 

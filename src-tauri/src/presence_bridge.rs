@@ -20,7 +20,7 @@ use discord_rich_presence::{
 use serde::{Deserialize, Serialize};
 
 /// Public Discord Application ID for Pomody (not a secret).
-const DISCORD_APP_ID: &str = "";
+const DISCORD_APP_ID: &str = "158072526777575";
 
 /// Rich Presence large-image asset key uploaded in the Discord Developer Portal.
 const LARGE_IMAGE_KEY: &str = "pomody-logo";
