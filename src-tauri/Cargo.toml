@@ -55,3 +55,9 @@ tauri-plugin-notification = "~2.6.0"
 # existing lock entries changed, the whole Tauri family byte-identical (AGENTS.md rule 8).
 # Default features stay on: `rustls-tls` and `zip` are what a Windows NSIS update needs.
 tauri-plugin-updater = "=2.14.0"
+# Discord Rich Presence IPC client (docs/features/discord-presence/decisions.md). Pinned
+# exactly (`=1.1.0`) for the same reason as `single-instance` and `updater`: measured on a
+# disposable copy of this manifest and lockfile, adding only 2 new packages
+# (`discord-rich-presence 1.1.0` and `uuid 0.8.2`) with zero existing lock entries changed
+# and the entire Tauri family byte-identical (AGENTS.md rule 8).
+discord-rich-presence = "=1.1.0"
