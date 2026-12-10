@@ -454,5 +454,16 @@
 	"activity_task_unassigned": "Quitaste «{detail}» de un bloque",
 	"activity_task_completed": "Completaste la tarea «{detail}»",
 	"activity_plan_modified": "Actualizaste los próximos bloques a {detail}",
-	"activity_daily_goal_changed": "Fijaste la meta diaria en {detail} min"
+	"activity_daily_goal_changed": "Fijaste la meta diaria en {detail} min",
+	"presence_focus": "En foco",
+	"presence_break": "Descansando",
+	"settings_section_discord": "Discord",
+	"settings_section_discord_description": "Muestra tu estado de foco o descanso con cuenta regresiva en tu perfil de Discord.",
+	"settings_discord_presence": "Presencia en Discord",
+	"settings_discord_presence_aria": "Activar presencia en Discord",
+	"settings_discord_show_task": "Mostrar tarea en curso",
+	"settings_discord_show_task_description": "Muestra el título de la tarea activa durante los bloques de foco.",
+	"settings_discord_show_task_aria": "Mostrar la tarea activa en Discord",
+	"settings_discord_status_connected": "Conectado",
+	"settings_discord_status_disconnected": "Discord no detectado"
 }
