@@ -22,6 +22,8 @@ describe('Settings Storage Port & UserSettings Model', () => {
 				soundEnabled: true,
 				revitalizationEnabled: true,
 				distractionDetectorEnabled: false,
+				discordPresenceEnabled: false,
+				discordPresenceShowTask: false,
 				blockNotificationsEnabled: true,
 				blockEndTimeEnabled: false,
 				theme: 'dark',
