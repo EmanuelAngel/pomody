@@ -121,7 +121,7 @@ _Objetivo: Blindaje contra interrupciones externas y sincronización con herrami
 
 - [ ] **P5 — Blindaje de foco (No Molestar del SO)**:
   - Activación automática del modo concentración del sistema operativo durante bloques de trabajo en Windows.
-- [ ] **P5 — Integración de presencia (Discord RPC)**:
+- [x] **P5 — Integración de presencia (Discord RPC)** ([decisiones](./features/discord-presence/decisions.md)):
   - Notificación pasiva del estado de concentración en el perfil de Discord con opción de privacidad (mostrar solo "En Foco").
 
 ---

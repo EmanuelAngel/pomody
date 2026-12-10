@@ -4,7 +4,7 @@
 >
 > Milestone 7, P5 del [`roadmap.md`](../../roadmap.md). Origen del ítem: propuesta 4 de [`proposals/vortex-ideas.md`](../../proposals/vortex-ideas.md). Precedente de arquitectura: [`distraction-detector/decisions.md`](../distraction-detector/decisions.md).
 >
-> **Estado:** diseño cerrado, sin implementar. No hay `spec.md` todavía: este documento es la única fuente hasta que se escriba.
+> **Estado:** implementado (pendiente de fijar el Application ID y la clave del asset del Discord Developer Portal, y completar la prueba manual en Windows). No hay `spec.md` todavía: este documento es la única fuente hasta que se escriba.
 
 ---
 
@@ -83,9 +83,12 @@ Detalles que la sesión no preguntó y que este documento fija por defecto. Se c
      Sin esto el código puede escribirse, pero no probarse de punta a punta.
 - **Rendimiento.** No se midió. El diseño evita el costo real (reintentos en bucle, polling). Se mide con el Administrador de tareas al terminar, con la presencia activada y desactivada.
 
-### 5.1. Medición de la regla 8 (pendiente)
+### 5.1. Medición de la regla 8 (completada)
 
-Antes de fijar la versión del crate hay que medir, sobre una copia desechable del manifiesto y del lockfile, cuántos paquetes nuevos entran y que ninguna entrada existente del lock cambie (familia Tauri byte-idéntica). Se registra el resultado en esta sección.
+Medido sobre una copia desechable de `Cargo.toml` y `Cargo.lock` con `discord-rich-presence = "=1.1.0"`:
+
+- **Paquetes nuevos:** 2 (`discord-rich-presence 1.1.0` y `uuid 0.8.2`).
+- **Entradas existentes modificadas:** 0 versiones cambiadas; toda la familia Tauri permanece byte-idéntica (sólo se desambiguaron las referencias existentes a `uuid 1.27.0`).
 
 ### 5.2. Estrategia de pruebas
 
