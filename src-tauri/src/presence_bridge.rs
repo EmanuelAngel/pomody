@@ -10,7 +10,7 @@ use std::sync::{
 	mpsc::{self, RecvTimeoutError, Sender, SyncSender},
 	Mutex, OnceLock,
 };
-use std::thread::{self, JoinHandle};
+use std::thread;
 use std::time::Duration;
 
 use discord_rich_presence::{
@@ -76,7 +76,6 @@ enum WorkerCommand {
 
 struct WorkerHandle {
 	tx: Sender<WorkerCommand>,
-	join: Option<JoinHandle<()>>,
 }
 
 struct PresenceManager {
@@ -107,16 +106,13 @@ impl PresenceManager {
 		}
 
 		let (tx, rx) = mpsc::channel();
-		let join = thread::Builder::new()
+		thread::Builder::new()
 			.name("pomody-discord-rpc".into())
 			.spawn(move || run_worker(rx))
 			.ok()?;
 
 		let cloned = tx.clone();
-		*guard = Some(WorkerHandle {
-			tx,
-			join: Some(join),
-		});
+		*guard = Some(WorkerHandle { tx });
 		Some(cloned)
 	}
 }
@@ -181,11 +177,8 @@ pub fn disconnect() {
 		guard.take()
 	};
 
-	if let Some(mut handle) = handle {
+	if let Some(handle) = handle {
 		let _ = handle.tx.send(WorkerCommand::Disconnect);
-		if let Some(join) = handle.join.take() {
-			let _ = join.join();
-		}
 	}
 
 	manager().set_status(PresenceStatus::Idle);
