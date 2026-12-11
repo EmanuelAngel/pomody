@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.30.0](https://github.com/EmanuelAngel/pomody/compare/pomody-v0.29.0...pomody-v0.30.0) (2026-12-11)
+
+
+### Features
+
+* **presence:** integrar Discord Rich Presence en desktop Windows ([#260](https://github.com/EmanuelAngel/pomody/issues/260)) ([2ad7c69](https://github.com/EmanuelAngel/pomody/commit/2ad7c69820b0b92cac9c6461c10755ac4a65b0f2))
+
 ## [0.29.0](https://github.com/EmanuelAngel/pomody/compare/pomody-v0.28.0...pomody-v0.29.0) (2026-11-26)
 
 
