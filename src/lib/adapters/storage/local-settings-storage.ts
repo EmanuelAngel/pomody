@@ -29,6 +29,8 @@ export interface StoredSettingsEnvelope {
 	readonly soundEnabled: boolean;
 	readonly revitalizationEnabled?: boolean;
 	readonly distractionDetectorEnabled?: boolean;
+	readonly discordPresenceEnabled?: boolean;
+	readonly discordPresenceShowTask?: boolean;
 	readonly blockNotificationsEnabled?: boolean;
 	readonly blockEndTimeEnabled?: boolean;
 	readonly theme: Theme;
@@ -138,6 +140,14 @@ export class LocalSettingsStorage implements ISettingsStorage {
 				patch.distractionDetectorEnabled !== undefined
 					? patch.distractionDetectorEnabled
 					: current.distractionDetectorEnabled,
+			discordPresenceEnabled:
+				patch.discordPresenceEnabled !== undefined
+					? patch.discordPresenceEnabled
+					: current.discordPresenceEnabled,
+			discordPresenceShowTask:
+				patch.discordPresenceShowTask !== undefined
+					? patch.discordPresenceShowTask
+					: current.discordPresenceShowTask,
 			blockNotificationsEnabled:
 				patch.blockNotificationsEnabled !== undefined
 					? patch.blockNotificationsEnabled
@@ -161,6 +171,8 @@ export class LocalSettingsStorage implements ISettingsStorage {
 			soundEnabled: validated.soundEnabled,
 			revitalizationEnabled: validated.revitalizationEnabled,
 			distractionDetectorEnabled: validated.distractionDetectorEnabled,
+			discordPresenceEnabled: validated.discordPresenceEnabled,
+			discordPresenceShowTask: validated.discordPresenceShowTask,
 			blockNotificationsEnabled: validated.blockNotificationsEnabled,
 			blockEndTimeEnabled: validated.blockEndTimeEnabled,
 			theme: validated.theme,
@@ -248,6 +260,14 @@ export class LocalSettingsStorage implements ISettingsStorage {
 			? obj.distractionDetectorEnabled
 			: DEFAULT_USER_SETTINGS.distractionDetectorEnabled;
 
+		const discordPresenceEnabled = isValidBoolean(obj.discordPresenceEnabled)
+			? obj.discordPresenceEnabled
+			: DEFAULT_USER_SETTINGS.discordPresenceEnabled;
+
+		const discordPresenceShowTask = isValidBoolean(obj.discordPresenceShowTask)
+			? obj.discordPresenceShowTask
+			: DEFAULT_USER_SETTINGS.discordPresenceShowTask;
+
 		const blockNotificationsEnabled = isValidBoolean(obj.blockNotificationsEnabled)
 			? obj.blockNotificationsEnabled
 			: DEFAULT_USER_SETTINGS.blockNotificationsEnabled;
@@ -291,6 +311,8 @@ export class LocalSettingsStorage implements ISettingsStorage {
 			soundEnabled,
 			revitalizationEnabled,
 			distractionDetectorEnabled,
+			discordPresenceEnabled,
+			discordPresenceShowTask,
 			blockNotificationsEnabled,
 			blockEndTimeEnabled,
 			theme,

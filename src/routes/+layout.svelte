@@ -15,6 +15,9 @@
 	import '$lib/state/focus-history.svelte';
 	import '$lib/state/activity-log.svelte';
 	import { updateState } from '$lib/state/update.svelte';
+	import { presenceState } from '$lib/state/presence.svelte';
+	import { tasksState } from '$lib/state/tasks.svelte';
+	import { localeState } from '$lib/state/locale.svelte';
 	import { windowState } from '$lib/state/windowState.svelte';
 	import { timerState } from '$lib/state/timer.svelte';
 	import { anchorViewToRunningTimer } from '$lib/state/focus-view';
@@ -102,8 +105,22 @@
 	onMount(() => {
 		void appBootstrap.restore();
 		updateState.start();
+		presenceState.start();
 
-		return () => updateState.stop();
+		return () => {
+			updateState.stop();
+			presenceState.stop();
+		};
+	});
+
+	$effect(() => {
+		if (!presenceState.isSupported || !presenceState.enabled) return;
+		void presenceState.showTask;
+		void timerState.state;
+		void timerState.mode;
+		void tasksState.activeTask?.title;
+		void localeState.current;
+		presenceState.sync();
 	});
 
 	/**

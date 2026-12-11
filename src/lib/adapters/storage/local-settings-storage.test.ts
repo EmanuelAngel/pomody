@@ -64,6 +64,8 @@ describe('LocalSettingsStorage', () => {
 				soundEnabled: false,
 				revitalizationEnabled: false,
 				distractionDetectorEnabled: true,
+				discordPresenceEnabled: true,
+				discordPresenceShowTask: true,
 				blockNotificationsEnabled: false,
 				blockEndTimeEnabled: true,
 				theme: 'dawn',

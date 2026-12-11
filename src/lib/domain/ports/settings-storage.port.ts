@@ -34,6 +34,10 @@ export interface UserSettings {
 	readonly revitalizationEnabled: boolean;
 	/** Global switch of the distraction detector. Off by default: the user opts in. */
 	readonly distractionDetectorEnabled: boolean;
+	/** Opt-in switch for Discord Rich Presence (Windows desktop only). Off by default. */
+	readonly discordPresenceEnabled: boolean;
+	/** Whether Discord Rich Presence includes the active task title during focus. Off by default. */
+	readonly discordPresenceShowTask: boolean;
 	/**
 	 * Whether a finished block announces itself while the user is elsewhere. On by default:
 	 * the audio chime alone is lost when Pomody is behind another window.
@@ -56,6 +60,8 @@ export const DEFAULT_USER_SETTINGS: UserSettings = Object.freeze({
 	soundEnabled: true,
 	revitalizationEnabled: true,
 	distractionDetectorEnabled: false,
+	discordPresenceEnabled: false,
+	discordPresenceShowTask: false,
 	blockNotificationsEnabled: true,
 	blockEndTimeEnabled: false,
 	theme: 'dark',

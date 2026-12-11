@@ -454,5 +454,16 @@
 	"activity_task_unassigned": "Removed “{detail}” from a block",
 	"activity_task_completed": "Completed the task “{detail}”",
 	"activity_plan_modified": "Updated the upcoming blocks to {detail}",
-	"activity_daily_goal_changed": "Set the daily goal to {detail} min"
+	"activity_daily_goal_changed": "Set the daily goal to {detail} min",
+	"presence_focus": "Focusing",
+	"presence_break": "On a break",
+	"settings_section_discord": "Discord",
+	"settings_section_discord_description": "Show your focus or break state with a countdown on your Discord profile.",
+	"settings_discord_presence": "Discord presence",
+	"settings_discord_presence_aria": "Enable Discord Rich Presence",
+	"settings_discord_show_task": "Show active task",
+	"settings_discord_show_task_description": "Display the active task title during focus blocks.",
+	"settings_discord_show_task_aria": "Show active task in Discord presence",
+	"settings_discord_status_connected": "Connected",
+	"settings_discord_status_disconnected": "Discord not detected"
 }

@@ -9,6 +9,9 @@ use tauri::{
 /// Win32 surface stays auditable in one file and this one keeps owning lifecycle only.
 mod window_bridge;
 
+/// Dedicated-thread Discord Rich Presence bridge (docs/features/discord-presence/decisions.md).
+mod presence_bridge;
+
 /// Label of the single application window, as declared in `tauri.conf.json`.
 const MAIN_WINDOW_LABEL: &str = "main";
 
@@ -71,6 +74,7 @@ fn build_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 		.on_menu_event(|app, event| match event.id().as_ref() {
 			MENU_OPEN => restore_main_window(app),
 			MENU_EXIT => {
+				presence_bridge::disconnect();
 				let _ = app.exit(0);
 			}
 			_ => {}
@@ -112,6 +116,32 @@ fn open_windows() -> Vec<window_bridge::WindowInfo> {
 	window_bridge::open_windows()
 }
 
+#[tauri::command]
+async fn presence_set_activity(
+	activity: presence_bridge::PresenceActivityPayload,
+) -> presence_bridge::PresenceStatus {
+	tauri::async_runtime::spawn_blocking(move || presence_bridge::set_activity(activity))
+		.await
+		.unwrap_or_else(|_| presence_bridge::status())
+}
+
+#[tauri::command]
+async fn presence_clear_activity() -> presence_bridge::PresenceStatus {
+	tauri::async_runtime::spawn_blocking(presence_bridge::clear_activity)
+		.await
+		.unwrap_or_else(|_| presence_bridge::status())
+}
+
+#[tauri::command]
+async fn presence_disconnect() {
+	let _ = tauri::async_runtime::spawn_blocking(presence_bridge::disconnect).await;
+}
+
+#[tauri::command]
+fn presence_status() -> presence_bridge::PresenceStatus {
+	presence_bridge::status()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
 	tauri::Builder::default()
@@ -147,7 +177,14 @@ pub fn run() {
 		.plugin(tauri_plugin_updater::Builder::new().build())
 		// The two reads of the distraction detector (spec §8). Commands of the app itself
 		// need no capability entry; the poll loop that consumes them is slice 5.5.
-		.invoke_handler(tauri::generate_handler![active_window, open_windows])
+		.invoke_handler(tauri::generate_handler![
+			active_window,
+			open_windows,
+			presence_set_activity,
+			presence_clear_activity,
+			presence_disconnect,
+			presence_status
+		])
 		.setup(|app| {
 			if cfg!(debug_assertions) {
 				app.handle().plugin(
