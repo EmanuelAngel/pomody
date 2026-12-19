@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.0](https://github.com/EmanuelAngel/pomody/compare/pomody-v0.30.0...pomody-v0.31.0) (2026-12-19)
+
+
+### Features
+
+* **desktop:** add Windows Acrylic transparency mode ([#262](https://github.com/EmanuelAngel/pomody/issues/262)) ([1bfff5d](https://github.com/EmanuelAngel/pomody/commit/1bfff5d235f739e11c6bfabda4ea2d433cf9a96e))
+
 ## [0.30.0](https://github.com/EmanuelAngel/pomody/compare/pomody-v0.29.0...pomody-v0.30.0) (2026-12-11)
 
 
