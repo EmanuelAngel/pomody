@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import type { BlockCompletedEvent } from '../domain/events/block-completed.event';
 import { FakeSessionPlanRepository } from '$tests/fakes/repositories/fake-session-plan-repository';
 import { FakeTicker } from '$tests/fakes/engine/fake-ticker';
 import { FakeAudioNotifier } from '$tests/fakes/engine/fake-audio-notifier';
@@ -309,6 +310,49 @@ describe('PlanningState', () => {
 			expect(state.activePlan?.blocks[0].status).toBe('completed');
 			expect(state.isPlanCompleted).toBe(true);
 			expect(state.isSessionActive).toBe(false);
+		});
+	});
+
+	describe('sessionProgress', () => {
+		it('is null while no session is active', () => {
+			expect(state.sessionProgress).toBeNull();
+		});
+
+		it('counts focus blocks only, not the breaks between them', async () => {
+			await state.startSession();
+
+			// 4 focus blocks are 7 plan blocks (F B F B F B F).
+			expect(state.activePlan?.blocks).toHaveLength(7);
+			expect(state.sessionProgress).toEqual({ current: 1, total: 4 });
+		});
+
+		it('keeps the focus block just finished while on the break after it', async () => {
+			await state.startSession();
+			await state.onTimerBlockCompleted('focus');
+
+			expect(state.activeBlock?.mode).toBe('shortBreak');
+			expect(state.sessionProgress).toEqual({ current: 1, total: 4 });
+
+			await state.onTimerBlockCompleted('shortBreak');
+
+			expect(state.sessionProgress).toEqual({ current: 2, total: 4 });
+		});
+
+		it('is null once the last block completes', async () => {
+			state.setBlockCount(1);
+			await state.startSession();
+			expect(state.sessionProgress).toEqual({ current: 1, total: 1 });
+
+			await state.onTimerBlockCompleted('focus');
+
+			expect(state.sessionProgress).toBeNull();
+		});
+
+		it('is null after the session is ended', async () => {
+			await state.startSession();
+			await state.endSession();
+
+			expect(state.sessionProgress).toBeNull();
 		});
 	});
 
@@ -1154,6 +1198,249 @@ describe('PlanningState', () => {
 			// Math.max(30, 45) = 45 minutes -> 14:45
 			expect(state.targetEndTime).toBe('14:45');
 			expect(state.projectedPlan.blocks.length).toBe(1);
+		});
+	});
+});
+
+describe('PlanningState session completion (T2)', () => {
+	let repo: FakeSessionPlanRepository;
+	let ticker: FakeTicker;
+	let audio: FakeAudioNotifier;
+	let timer: TimerState;
+	let state: PlanningState;
+
+	beforeEach(() => {
+		repo = new FakeSessionPlanRepository();
+		ticker = new FakeTicker();
+		audio = new FakeAudioNotifier();
+		timer = new TimerState(undefined, ticker, audio);
+		state = createPlanningState(repo, timer);
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	/** Runs the timer's current block to its natural end, starting it first when it is waiting. */
+	function finishBlock(): void {
+		if (timer.state !== 'running') {
+			timer.start();
+		}
+		ticker.tick(timer.remainingMs);
+	}
+
+	describe('onSessionCompleted', () => {
+		it('fires once with the summary when the last block completes naturally', async () => {
+			const listener = vi.fn();
+			state.onSessionCompleted(listener);
+			state.setBlockCount(2);
+			await state.startSession();
+
+			finishBlock(); // focus 1
+			finishBlock(); // short break
+			expect(listener).not.toHaveBeenCalled();
+
+			finishBlock(); // focus 2, the last block
+
+			expect(listener).toHaveBeenCalledTimes(1);
+			expect(listener).toHaveBeenCalledWith({
+				focusDone: 2,
+				focusTotal: 2,
+				focusSeconds: 3000
+			});
+		});
+
+		it('is silent for a block that completes in the middle of the plan', async () => {
+			const listener = vi.fn();
+			state.onSessionCompleted(listener);
+			state.setBlockCount(4);
+			await state.startSession();
+
+			finishBlock();
+			finishBlock();
+
+			expect(state.activeBlockIndex).toBe(2);
+			expect(listener).not.toHaveBeenCalled();
+		});
+
+		it('is silent when the last block is skipped instead of completed', async () => {
+			const listener = vi.fn();
+			state.onSessionCompleted(listener);
+			state.setBlockCount(1);
+			await state.startSession();
+
+			timer.skip();
+
+			expect(state.isSessionActive).toBe(false);
+			expect(listener).not.toHaveBeenCalled();
+		});
+
+		it('summarizes only the focus blocks actually done when an earlier one was skipped', async () => {
+			const listener = vi.fn();
+			state.onSessionCompleted(listener);
+			state.setBlockCount(2);
+			await state.startSession();
+
+			timer.skip(); // focus 1 skipped
+			finishBlock(); // short break
+			finishBlock(); // focus 2, the last block
+
+			expect(listener).toHaveBeenCalledTimes(1);
+			expect(listener).toHaveBeenCalledWith({
+				focusDone: 1,
+				focusTotal: 2,
+				focusSeconds: 1500
+			});
+		});
+
+		it('stays silent for free-run blocks after the plan has finished', async () => {
+			const listener = vi.fn();
+			state.onSessionCompleted(listener);
+			state.setBlockCount(1);
+			await state.startSession();
+			finishBlock();
+
+			finishBlock();
+
+			expect(listener).toHaveBeenCalledTimes(1);
+		});
+
+		it('stops calling a listener once it has been unsubscribed', async () => {
+			const listener = vi.fn();
+			const unsubscribe = state.onSessionCompleted(listener);
+			unsubscribe();
+			state.setBlockCount(1);
+			await state.startSession();
+
+			finishBlock();
+
+			expect(listener).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('endsSession', () => {
+		function captureBlockCompletions(target: TimerState): BlockCompletedEvent[] {
+			const events: BlockCompletedEvent[] = [];
+			target.onEvent((event) => {
+				if (event.type === 'block-completed') {
+					events.push(event);
+				}
+			});
+			return events;
+		}
+
+		it('answers true only for the final block, whichever subscriber runs first', async () => {
+			const otherTicker = new FakeTicker();
+			const otherTimer = new TimerState(undefined, otherTicker, new FakeAudioNotifier());
+			let otherState: PlanningState | null = null;
+			const beforeAdvance: boolean[] = [];
+			const afterAdvance: boolean[] = [];
+
+			// Subscribed before the planning state exists, so it runs ahead of the advance.
+			otherTimer.onEvent((event) => {
+				if (event.type === 'block-completed') {
+					beforeAdvance.push(otherState!.endsSession(event));
+				}
+			});
+			otherState = createPlanningState(new FakeSessionPlanRepository(), otherTimer);
+			otherTimer.onEvent((event) => {
+				if (event.type === 'block-completed') {
+					afterAdvance.push(otherState!.endsSession(event));
+				}
+			});
+			otherState.setBlockCount(2);
+			await otherState.startSession();
+
+			for (let i = 0; i < 3; i++) {
+				if (otherTimer.state !== 'running') {
+					otherTimer.start();
+				}
+				otherTicker.tick(otherTimer.remainingMs);
+			}
+
+			expect(beforeAdvance).toEqual([false, false, true]);
+			expect(afterAdvance).toEqual([false, false, true]);
+		});
+
+		it('answers false for a free-run completion after the plan has finished', async () => {
+			vi.useFakeTimers({ toFake: ['Date'] });
+			vi.setSystemTime(new Date('2026-06-01T10:00:00Z'));
+			const events = captureBlockCompletions(timer);
+			state.setBlockCount(1);
+			await state.startSession();
+			finishBlock();
+			vi.setSystemTime(new Date('2026-06-01T10:30:00Z'));
+
+			finishBlock(); // free-run block after the plan finished
+
+			expect(events).toHaveLength(2);
+			expect(state.endsSession(events[0])).toBe(true);
+			expect(state.endsSession(events[1])).toBe(false);
+		});
+
+		it('forgets the recorded end once the session is ended', async () => {
+			const events = captureBlockCompletions(timer);
+			state.setBlockCount(1);
+			await state.startSession();
+			finishBlock();
+			const ended = events[0];
+			expect(state.endsSession(ended)).toBe(true);
+
+			await state.endSession();
+
+			expect(state.endsSession(ended)).toBe(false);
+		});
+
+		it('forgets the recorded end when a new session starts', async () => {
+			const events = captureBlockCompletions(timer);
+			state.setBlockCount(1);
+			await state.startSession();
+			finishBlock();
+			const ended = events[0];
+
+			state.setBlockCount(2);
+			await state.startSession();
+
+			expect(state.endsSession(ended)).toBe(false);
+		});
+	});
+
+	describe('session end probe on the timer', () => {
+		it('routes the final block to the session chime and every other block to its own chime', async () => {
+			state.setBlockCount(2);
+			await state.startSession();
+
+			finishBlock();
+			finishBlock();
+			finishBlock();
+
+			expect(audio.notifyBlockCompletedCalls).toEqual(['focus', 'shortBreak']);
+			expect(audio.notifySessionCompletedCalls).toBe(1);
+		});
+
+		it('stops answering for a timer the planning state was reconnected away from', async () => {
+			const otherAudio = new FakeAudioNotifier();
+			const other = new TimerState(undefined, new FakeTicker(), otherAudio);
+			state.setBlockCount(1);
+			await state.startSession();
+
+			state.connectTimer(other);
+			finishBlock();
+
+			expect(audio.notifySessionCompletedCalls).toBe(0);
+			expect(audio.notifyBlockCompletedCalls).toEqual(['focus']);
+		});
+
+		it('hands the final chime back to the block chime once the planning state disconnects', async () => {
+			const disconnect = state.connectTimer(timer);
+			disconnect();
+			state.setBlockCount(1);
+			await state.startSession();
+
+			finishBlock();
+
+			expect(audio.notifySessionCompletedCalls).toBe(0);
+			expect(audio.notifyBlockCompletedCalls).toEqual(['focus']);
 		});
 	});
 });

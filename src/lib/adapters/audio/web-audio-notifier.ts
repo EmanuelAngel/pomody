@@ -4,7 +4,8 @@ import type { IAudioNotifier } from '../../domain/ports/IAudioNotifier';
 export const CHIME_FREQUENCIES = {
 	focus: [523.25, 659.25, 783.99], // C5, E5, G5 (uplifting major triad)
 	break: [587.33, 440.0], // D5 -> A4 (soothing grounding cadence)
-	distraction: [783.99, 783.99] // G5, G5 (crisp double attention beep)
+	distraction: [783.99, 783.99], // G5, G5 (crisp double attention beep)
+	session: [523.25, 659.25, 783.99, 1046.5] // C5, E5, G5, C6 (rising arpeggio resolving on the octave)
 } as const;
 
 export interface WebAudioNotifierOptions {
@@ -79,6 +80,31 @@ export class WebAudioNotifier implements IAudioNotifier {
 			} else if (mode === 'shortBreak' || mode === 'longBreak') {
 				this.playBreakChime(context);
 			}
+		} catch {
+			// Graceful degradation on synthesis error
+		}
+	}
+
+	/**
+	 * Synthesizes and plays the session-completed chime: a longer rising C5-E5-G5-C6 arpeggio whose
+	 * last note is held, so the session closes on the octave instead of stopping on a block cadence.
+	 */
+	public async notifySessionCompleted(): Promise<void> {
+		const context = this.getOrCreateContext();
+		if (!context || context.state === 'closed') {
+			return;
+		}
+
+		if (context.state === 'suspended') {
+			try {
+				await context.resume();
+			} catch {
+				// Autoplay restriction prevented resuming; attempt synthesis regardless
+			}
+		}
+
+		try {
+			this.playSessionChime(context);
 		} catch {
 			// Graceful degradation on synthesis error
 		}
@@ -185,6 +211,16 @@ export class WebAudioNotifier implements IAudioNotifier {
 		// Soothing grounding D5 -> A4 cadence
 		this.playTone(context, CHIME_FREQUENCIES.break[0], now, 0.8, 0.15);
 		this.playTone(context, CHIME_FREQUENCIES.break[1], now + 0.18, 1.0, 0.15);
+	}
+
+	private playSessionChime(context: AudioContext): void {
+		const now = context.currentTime;
+		const [c5, e5, g5, c6] = CHIME_FREQUENCIES.session;
+		// Rising arpeggio; the closing octave is held longer so the session resolves on it
+		this.playTone(context, c5, now, 0.6, 0.15);
+		this.playTone(context, e5, now + 0.12, 0.6, 0.15);
+		this.playTone(context, g5, now + 0.24, 0.6, 0.15);
+		this.playTone(context, c6, now + 0.36, 1.6, 0.15);
 	}
 
 	private playDistractionChime(context: AudioContext): void {

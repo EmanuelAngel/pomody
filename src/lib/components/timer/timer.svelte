@@ -12,17 +12,23 @@
 	import { timerState as defaultTimerState, type TimerState } from '$lib/state/timer.svelte';
 	import { tasksState as defaultTasksState, type TasksState } from '$lib/state/tasks.svelte';
 	import { breaksState as defaultBreaksState, type BreaksState } from '$lib/state/breaks.svelte';
+	import {
+		planningState as defaultPlanningState,
+		type PlanningState
+	} from '$lib/state/planning.svelte';
 
 	interface Props {
 		state?: TimerState;
 		tasksState?: TasksState;
 		breaksState?: BreaksState;
+		planningState?: PlanningState;
 	}
 
 	let {
 		state = defaultTimerState,
 		tasksState = defaultTasksState,
-		breaksState = defaultBreaksState
+		breaksState = defaultBreaksState,
+		planningState = defaultPlanningState
 	}: Props = $props();
 
 	$effect(() => {
@@ -106,6 +112,7 @@
 			mode={state.mode}
 			currentRound={state.currentRound}
 			roundsBeforeLongBreak={state.roundsBeforeLongBreak}
+			session={planningState.sessionProgress}
 		/>
 	</TimerArc>
 

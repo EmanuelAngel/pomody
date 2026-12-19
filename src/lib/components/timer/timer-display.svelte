@@ -1,19 +1,25 @@
 <script lang="ts">
 	import type { TimerMode } from '$lib/domain/timer/timer-fsm';
 	import { t } from '$lib/state/locale.svelte';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import SimpleTooltip from '$lib/components/common/simple-tooltip.svelte';
+	import type { SessionProgress } from '$lib/state/planning.svelte';
 
 	interface Props {
 		formattedTime: string;
 		mode: TimerMode;
 		currentRound: number;
 		roundsBeforeLongBreak?: number;
+		/** Focus-block progress of the active session; `null` (or omitted) draws no chip. */
+		session?: SessionProgress | null;
 	}
 
 	let {
 		formattedTime,
 		mode = 'focus',
 		currentRound = 1,
-		roundsBeforeLongBreak = 4
+		roundsBeforeLongBreak = 4,
+		session = null
 	}: Props = $props();
 
 	const modeLabel = $derived.by(() => {
@@ -64,6 +70,8 @@
 		}
 		return safeRoundsBeforeLongBreak;
 	});
+
+	const label = $derived(t.timer_session_chip());
 </script>
 
 <div class="flex flex-col items-center justify-center text-center">
@@ -116,5 +124,28 @@
 				></span>
 			{/if}
 		{/each}
+	</div>
+
+	<!--
+		Session marker: the Planning icon, with a tooltip. The row is always there, so the clock
+		never moves when a session starts or ends; the icon only exists while a session is active.
+	-->
+	<div class="mt-3 grid h-6 place-items-center sm:mt-4">
+		{#if session !== null}
+			<SimpleTooltip text={label} side="bottom">
+				{#snippet children({ props })}
+					<button
+						{...props}
+						data-session-chip
+						type="button"
+						aria-label={label}
+						class="inline-flex h-5 shrink-0 cursor-default items-center rounded-full border border-transparent px-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+						style="color: {modeTextColor}; background-color: color-mix(in srgb, {modeColor} 15%, transparent);"
+					>
+						<ListChecks class="size-3 shrink-0" aria-hidden="true" />
+					</button>
+				{/snippet}
+			</SimpleTooltip>
+		{/if}
 	</div>
 </div>

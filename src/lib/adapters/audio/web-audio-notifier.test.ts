@@ -246,6 +246,75 @@ describe('WebAudioNotifier', () => {
 		});
 	});
 
+	describe('Session completed chime (T2, S5)', () => {
+		it('plays a longer rising arpeggio C5 E5 G5 C6 that resolves on the octave', async () => {
+			const notifier = new WebAudioNotifier({ audioContext: mockCtx });
+
+			await notifier.notifySessionCompleted();
+
+			expect(oscillators).toHaveLength(4);
+			expect(CHIME_FREQUENCIES.session).toEqual([523.25, 659.25, 783.99, 1046.5]);
+			const played = oscillators.map((osc) => osc.frequency.setValueAtTime.mock.calls[0][0]);
+			expect(played).toEqual([523.25, 659.25, 783.99, 1046.5]);
+			const starts = oscillators.map((osc) => osc.frequency.setValueAtTime.mock.calls[0][1]);
+			expect(starts[0]).toBe(5.0);
+			expect(starts[1]).toBeGreaterThan(starts[0]);
+			expect(starts[2]).toBeGreaterThan(starts[1]);
+			expect(starts[3]).toBeGreaterThan(starts[2]);
+		});
+
+		it('holds the closing octave longer than the arpeggio notes before it', async () => {
+			const notifier = new WebAudioNotifier({ audioContext: mockCtx });
+
+			await notifier.notifySessionCompleted();
+
+			const starts = oscillators.map(
+				(osc) => osc.frequency.setValueAtTime.mock.calls[0][1] as number
+			);
+			const durations = oscillators.map(
+				(osc, i) => (osc.stop.mock.calls[0][0] as number) - starts[i]
+			);
+			expect(durations[3]).toBeGreaterThan(durations[0]);
+			expect(durations[3]).toBeGreaterThan(1.0);
+		});
+
+		it('resumes a suspended context before playing', async () => {
+			const setup = createMockAudioContext('suspended');
+			const notifier = new WebAudioNotifier({ audioContext: setup.mockContext });
+
+			await notifier.notifySessionCompleted();
+
+			expect(setup.mockContext.resume).toHaveBeenCalled();
+			expect(setup.createdOscillators).toHaveLength(4);
+		});
+
+		it('plays nothing and does not throw when no context is available', async () => {
+			const notifier = new WebAudioNotifier({
+				audioContext: null,
+				audioContextFactory: () => null
+			});
+
+			await expect(notifier.notifySessionCompleted()).resolves.toBeUndefined();
+		});
+
+		it('plays nothing and does not throw when the context is closed', async () => {
+			const setup = createMockAudioContext('closed');
+			const notifier = new WebAudioNotifier({ audioContext: setup.mockContext });
+
+			await expect(notifier.notifySessionCompleted()).resolves.toBeUndefined();
+			expect(setup.createdOscillators).toHaveLength(0);
+		});
+
+		it('degrades silently when synthesis throws', async () => {
+			const notifier = new WebAudioNotifier({ audioContext: mockCtx });
+			mockCtx.createOscillator = vi.fn(() => {
+				throw new Error('synthesis exploded');
+			});
+
+			await expect(notifier.notifySessionCompleted()).resolves.toBeUndefined();
+		});
+	});
+
 	describe('Autoplay & Unlock', () => {
 		it('resumes suspended context when unlock is called', async () => {
 			const setup = createMockAudioContext('suspended');

@@ -11,6 +11,8 @@ import { createTimerState } from '$lib/state/timer.svelte';
 // and the width of every digit would read as `normal`.
 import '../../../app.css';
 import { createBreaksState } from '$lib/state/breaks.svelte';
+import { createPlanningState } from '$lib/state/planning.svelte';
+import { FakeSessionPlanRepository } from '$tests/fakes/repositories/fake-session-plan-repository';
 import { createBreakActivity } from '$lib/domain/breaks/break-activity.entity';
 import { FakeBreakActivityRepository } from '$tests/fakes/repositories/fake-break-activity-repository';
 import { localeState } from '$lib/state/locale.svelte';
@@ -207,6 +209,91 @@ describe('TimerDisplay (Client Browser)', () => {
 		});
 		await expect.element(longScreen.getByText('LONG BREAK')).toBeVisible();
 		await expect.element(longScreen.getByText('15:00')).toBeVisible();
+	});
+});
+
+describe('TimerDisplay session chip (Client Browser)', () => {
+	const base = {
+		formattedTime: '25:00',
+		mode: 'focus',
+		currentRound: 1,
+		roundsBeforeLongBreak: 4
+	} as const;
+
+	it('labels the session below the round dots', async () => {
+		const screen = await render(TimerDisplay, { ...base, session: { current: 2, total: 4 } });
+
+		const chip = screen.container.querySelector('[data-session-chip]');
+		expect(chip).not.toBeNull();
+		expect(chip?.getAttribute('aria-label')).toBe("You're in a session");
+
+		const dots = screen.container.querySelector('[role="status"]');
+		expect(dots!.compareDocumentPosition(chip!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
+	it('explains itself in a tooltip on hover', async () => {
+		const screen = await render(TimerDisplay, { ...base, session: { current: 1, total: 4 } });
+
+		await screen.getByRole('button', { name: "You're in a session" }).hover();
+
+		await vi.waitFor(() =>
+			expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent?.trim()).toBe(
+				"You're in a session"
+			)
+		);
+	});
+
+	it('renders no chip when there is no session', async () => {
+		const screen = await render(TimerDisplay, { ...base, session: null });
+
+		expect(screen.container.querySelector('[data-session-chip]')).toBeNull();
+	});
+
+	it('renders no chip when the prop is omitted', async () => {
+		const screen = await render(TimerDisplay, { ...base });
+
+		expect(screen.container.querySelector('[data-session-chip]')).toBeNull();
+	});
+
+	it('localizes the chip', async () => {
+		localeState.setLocale('es');
+		try {
+			const screen = await render(TimerDisplay, { ...base, session: { current: 1, total: 4 } });
+
+			expect(
+				screen.container.querySelector('[data-session-chip]')?.getAttribute('aria-label')
+			).toBe('Estás en una sesión');
+		} finally {
+			localeState.setLocale('en');
+		}
+	});
+
+	it('appears on the timer only while the planning state has an active session', async () => {
+		const timer = createTimerState(undefined, new FakeTicker(), new FakeAudioNotifier());
+		const planning = createPlanningState(new FakeSessionPlanRepository(), timer);
+		const screen = await render(Timer, { state: timer, planningState: planning });
+
+		expect(screen.container.querySelector('[data-session-chip]')).toBeNull();
+
+		await planning.startSession();
+		await tick();
+
+		expect(screen.container.querySelector('[data-session-chip]')?.getAttribute('aria-label')).toBe(
+			"You're in a session"
+		);
+
+		await planning.endSession();
+		await tick();
+
+		expect(screen.container.querySelector('[data-session-chip]')).toBeNull();
+	});
+
+	it('keeps the row height with and without a session so the clock never jumps', async () => {
+		const without = await render(TimerDisplay, { ...base, session: null });
+		const withoutHeight = without.container.getBoundingClientRect().height;
+		const withSession = await render(TimerDisplay, { ...base, session: { current: 1, total: 4 } });
+
+		expect(withSession.container.getBoundingClientRect().height).toBe(withoutHeight);
 	});
 });
 

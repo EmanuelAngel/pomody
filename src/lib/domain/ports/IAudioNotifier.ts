@@ -8,6 +8,12 @@ export interface IAudioNotifier {
 	notifyBlockCompleted(mode: TimerMode): Promise<void> | void;
 
 	/**
+	 * Synthesizes and plays the session-completed chime, played instead of the last block's chime
+	 * when a session plan ends naturally. It is longer than a block chime and resolves on an octave.
+	 */
+	notifySessionCompleted(): Promise<void> | void;
+
+	/**
 	 * Synthesizes and plays a crisp double attention chime when a distraction is detected.
 	 */
 	notifyDistraction(): Promise<void> | void;

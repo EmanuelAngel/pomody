@@ -1,4 +1,4 @@
-import { SvelteDate, SvelteMap } from 'svelte/reactivity';
+import { SvelteDate, SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type {
 	PlanTargetMode,
 	PlanBlock,
@@ -23,6 +23,8 @@ import type { ISessionPlanRepository } from '../domain/ports/session-plan-reposi
 import { LocalStoragePlanRepository } from '../adapters/storage/local-session-plan-repository';
 import type { IActivityRecorder } from '../domain/ports/activity-log-repository.port';
 import { formatCadence } from '../domain/activity/activity-log-entry.entity';
+import type { BlockCompletedEvent } from '../domain/events/block-completed.event';
+import { summarizeSession, type SessionSummary } from '../domain/planning/session-summary';
 import { TimerState, timerState as defaultTimerState } from './timer.svelte';
 import { TasksState, tasksState as defaultTasksState } from './tasks.svelte';
 
@@ -61,6 +63,14 @@ function parseTimeToTimestamp(timeStr: string, baseDate = new SvelteDate()): num
 	return d.getTime();
 }
 
+/** Position of the active session in its focus blocks: `current` of `total`. */
+export interface SessionProgress {
+	readonly current: number;
+	readonly total: number;
+}
+
+export type { SessionSummary };
+
 /**
  * Reactive state store managing Session Planning and Timer Lifecycle orchestration
  * with Svelte 5 Runes ($state, $derived).
@@ -86,6 +96,16 @@ export class PlanningState {
 	private _isLoaded = $state<boolean>(false);
 	private _activeBlockIndex = $state<number>(0);
 	private _completedBlockIndex: number | null = null;
+	/**
+	 * The last block-completed event the plan settled, with its answer taken before the plan
+	 * advanced. Lets every subscriber ask `endsSession` after the fact, whichever runs first.
+	 * Matched by identity: the timer hands the same event object to all of its subscribers.
+	 */
+	private _settledCompletion: {
+		readonly event: BlockCompletedEvent;
+		readonly endsSession: boolean;
+	} | null = null;
+	private readonly sessionCompletedListeners = new SvelteSet<(summary: SessionSummary) => void>();
 
 	public readonly targetMode = $derived.by<PlanTargetMode>(() => this._targetMode);
 	public readonly blockCount = $derived.by<number>(() => this._blockCount);
@@ -121,6 +141,30 @@ export class PlanningState {
 			return null;
 		}
 		return this._activePlan.blocks[this._activeBlockIndex] ?? null;
+	});
+
+	/**
+	 * Where the active session stands, counted in focus blocks only (a plan lists its breaks as
+	 * blocks of their own, so 4 focus blocks are 7 plan blocks). `current` is the focus block
+	 * being run, or the one just finished while the session sits on the break after it.
+	 * `null` whenever no session is active: a completed plan is not a session in progress.
+	 */
+	public readonly sessionProgress = $derived.by<SessionProgress | null>(() => {
+		const plan = this._activePlan;
+		if (plan === null || !this.isSessionActive) {
+			return null;
+		}
+
+		const focusBlocks = plan.blocks.filter((block) => block.mode === 'focus');
+		const finished = focusBlocks.filter(
+			(block) => block.status === 'completed' || block.status === 'skipped'
+		).length;
+		const running = this.activeBlock?.mode === 'focus' ? 1 : 0;
+
+		return {
+			current: Math.min(finished + running, focusBlocks.length),
+			total: focusBlocks.length
+		};
 	});
 
 	public readonly currentSessionConfig = $derived.by<TimerConfig>(() => ({
@@ -234,6 +278,9 @@ export class PlanningState {
 
 	public connectTimer(timer: TimerState): () => void {
 		this._timerUnsubscribe?.();
+		if (this.timerState && this.timerState !== timer) {
+			this.timerState.setSessionEndProbe(null);
+		}
 		this.timerState = timer;
 		this.syncTimerBinding();
 		const unsubEvents = timer.onEvent((event) => {
@@ -246,6 +293,7 @@ export class PlanningState {
 			unsubEvents();
 			unsubConfig();
 		};
+		timer.setSessionEndProbe((event) => this.endsSession(event));
 
 		if (!this._activePlan) {
 			void this.handleTimerConfigChange(timer.config);
@@ -254,7 +302,42 @@ export class PlanningState {
 		return () => {
 			this._timerUnsubscribe?.();
 			this._timerUnsubscribe = undefined;
+			timer.setSessionEndProbe(null);
 		};
+	}
+
+	/**
+	 * Subscribes to the natural end of the session: fires once, when the last block completes.
+	 * A skipped last block does not end the session naturally and stays silent.
+	 */
+	public onSessionCompleted(listener: (summary: SessionSummary) => void): () => void {
+		this.sessionCompletedListeners.add(listener);
+		return () => {
+			this.sessionCompletedListeners.delete(listener);
+		};
+	}
+
+	/**
+	 * Answers whether a block-completed event is the one that ends the active session naturally.
+	 *
+	 * Once the plan has settled the event, the answer recorded then is returned, so a subscriber
+	 * that runs after the advance gets the same answer as one that ran before it. An event the plan
+	 * has not settled yet still sits on the block it completes: that is the last block still in
+	 * progress.
+	 */
+	public endsSession(event: BlockCompletedEvent): boolean {
+		const settled = this._settledCompletion;
+		if (settled !== null && settled.event === event) {
+			return settled.endsSession;
+		}
+
+		const plan = this._activePlan;
+		return (
+			this.isSessionActive &&
+			plan !== null &&
+			this._activeBlockIndex === plan.blocks.length - 1 &&
+			this.activeBlock?.status === 'in_progress'
+		);
 	}
 
 	/**
@@ -280,6 +363,7 @@ export class PlanningState {
 			return;
 		}
 		if (event.type === 'block-completed') {
+			this._settledCompletion = { event, endsSession: this.endsSession(event) };
 			await this.onTimerBlockCompleted(event.mode);
 		} else if (event.type === 'block-skipped') {
 			await this.onTimerBlockSkipped(event.mode);
@@ -772,6 +856,7 @@ export class PlanningState {
 		this._activePlan = plan;
 		this._activeBlockIndex = 0;
 		this._completedBlockIndex = null;
+		this._settledCompletion = null;
 		this.syncTimerBinding();
 
 		await this.repository.saveActivePlan(this._activePlan);
@@ -810,6 +895,7 @@ export class PlanningState {
 		this._activePlan = null;
 		this._activeBlockIndex = 0;
 		this._completedBlockIndex = null;
+		this._settledCompletion = null;
 		this._draftTaskAssignments.clear();
 
 		const tasks = this.tasksState;
@@ -872,6 +958,10 @@ export class PlanningState {
 		this._completedBlockIndex = completedIndex;
 		this.syncTimerBinding();
 
+		if (isLastBlock && targetStatus === 'completed') {
+			this.emitSessionCompleted(updatedPlan);
+		}
+
 		if (isLastBlock && timer) {
 			timer.pause();
 		}
@@ -881,6 +971,21 @@ export class PlanningState {
 		await this.repository.saveActivePlan(this._activePlan);
 
 		timer?.persistNow();
+	}
+
+	/**
+	 * Tells every session-completed listener about the finished plan. A listener that throws must
+	 * not stop the plan from settling or the other listeners from hearing about it.
+	 */
+	private emitSessionCompleted(plan: SessionPlan): void {
+		const summary = summarizeSession(plan);
+		for (const listener of [...this.sessionCompletedListeners]) {
+			try {
+				listener(summary);
+			} catch {
+				// A broken listener is that listener's problem, not the plan's
+			}
+		}
 	}
 
 	/**
