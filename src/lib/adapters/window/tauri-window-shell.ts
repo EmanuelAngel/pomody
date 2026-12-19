@@ -26,6 +26,8 @@ export interface TauriWindowClientLike {
 	isMaximized(): Promise<boolean>;
 	/** Subscribes to native resize events; resolves with the detach function. */
 	onResized(handler: () => void): Promise<() => void>;
+	/** Applies or clears the native window transparency effect (Windows Acrylic). */
+	setTransparency(enabled: boolean): Promise<void>;
 }
 
 /**
@@ -49,7 +51,7 @@ async function resolveTauriWindowClient(): Promise<TauriWindowClientLike | null>
 	}
 
 	const { LogicalSize } = await import('@tauri-apps/api/dpi');
-	const { getCurrentWindow } = await import('@tauri-apps/api/window');
+	const { Effect, getCurrentWindow } = await import('@tauri-apps/api/window');
 	const current = getCurrentWindow();
 
 	return {
@@ -84,7 +86,14 @@ async function resolveTauriWindowClient(): Promise<TauriWindowClientLike | null>
 			await current.close();
 		},
 		isMaximized: async () => current.isMaximized(),
-		onResized: async (handler) => current.onResized(() => handler())
+		onResized: async (handler) => current.onResized(() => handler()),
+		setTransparency: async (enabled) => {
+			if (enabled) {
+				await current.setEffects({ effects: [Effect.Acrylic] });
+			} else {
+				await current.clearEffects();
+			}
+		}
 	};
 }
 
@@ -256,6 +265,21 @@ export class TauriWindowShell implements IWindowShell {
 			});
 		} catch {
 			return () => {};
+		}
+	}
+
+	/**
+	 * Applies or clears the native Windows Acrylic transparency effect.
+	 * OS rejections (unsupported compositor/version) are swallowed so the app never crashes.
+	 */
+	public async setTransparency(enabled: boolean): Promise<void> {
+		const client = await this.getClient();
+		if (!client) return;
+
+		try {
+			await client.setTransparency(enabled);
+		} catch {
+			// Gracefully degrade when the OS does not support the window effect.
 		}
 	}
 }

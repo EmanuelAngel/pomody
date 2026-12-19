@@ -107,7 +107,8 @@
 <header
 	class={cn(
 		'fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between px-4 sm:px-6',
-		hasSurface && 'border-b border-border/40 bg-background/50 backdrop-blur-2xl'
+		hasSurface && 'border-b border-border/40 bg-background/50',
+		hasSurface && !windowState.isTransparencyActive && 'backdrop-blur-2xl'
 	)}
 >
 	<!-- Left Slot: Brand Identity -->

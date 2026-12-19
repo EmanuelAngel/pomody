@@ -55,4 +55,9 @@ export class WebWindowShell implements IWindowShell {
 		void handler;
 		return () => {};
 	}
+
+	/** No-op: browsers cannot apply native OS window transparency effects. */
+	public async setTransparency(enabled: boolean): Promise<void> {
+		void enabled;
+	}
 }

@@ -126,4 +126,10 @@ export interface IWindowShell {
 	 * no-op on platforms without native windows.
 	 */
 	onMaximizedChange(handler: (maximized: boolean) => void): Promise<() => void>;
+
+	/**
+	 * Applies or clears the native window transparency effect (Windows Acrylic).
+	 * No-ops on platforms without native window support.
+	 */
+	setTransparency(enabled: boolean): Promise<void>;
 }

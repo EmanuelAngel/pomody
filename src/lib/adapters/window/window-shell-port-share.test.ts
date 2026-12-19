@@ -26,6 +26,7 @@ function spyClient(over: Partial<TauriWindowClientLike> = {}): {
 		toggleMaximize: async () => void order.push('toggleMaximize'),
 		close: async () => void order.push('close'),
 		isMaximized: async () => true,
+		setTransparency: async (v) => void order.push(`setTransparency:${v}`),
 		onResized: async (h) => {
 			state.resize = h;
 			return async () => void order.push('unlisten');
@@ -50,7 +51,8 @@ describe('IWindowShell share (S5)', () => {
 				'toggleMaximize',
 				'close',
 				'isMaximized',
-				'onMaximizedChange'
+				'onMaximizedChange',
+				'setTransparency'
 			] as const) {
 				expect(typeof shell[member]).toBe('function');
 			}

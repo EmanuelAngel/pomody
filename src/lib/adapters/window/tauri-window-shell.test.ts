@@ -19,6 +19,7 @@ interface CallLog {
 	readonly alwaysOnTop: boolean[];
 	readonly decorations: boolean[];
 	readonly resizable: boolean[];
+	readonly transparency: boolean[];
 }
 
 /**
@@ -36,6 +37,8 @@ interface SpyControls {
 	rejectNextResizeSubscription(): void;
 	/** Makes the next `isMaximized` read reject, as a failing native call would. */
 	failNextMaximizedRead(): void;
+	/** Makes the next `setTransparency` call reject, as an unsupported OS effect would. */
+	failNextSetTransparency(): void;
 }
 
 function createSpyClient(): {
@@ -48,10 +51,12 @@ function createSpyClient(): {
 	const alwaysOnTop: boolean[] = [];
 	const decorations: boolean[] = [];
 	const resizable: boolean[] = [];
+	const transparency: boolean[] = [];
 	const resizeHandlers: (() => void)[] = [];
 	let resizeUnlistenCount = 0;
 	let rejectNextSubscription = false;
 	let failNextMaximized = false;
+	let failNextTransparency = false;
 	let currentAlwaysOnTop = false;
 	let currentMaximized = false;
 
@@ -104,6 +109,15 @@ function createSpyClient(): {
 
 			return currentMaximized;
 		},
+		async setTransparency(enabled) {
+			order.push('setTransparency');
+			transparency.push(enabled);
+
+			if (failNextTransparency) {
+				failNextTransparency = false;
+				throw new Error('effect unsupported');
+			}
+		},
 		async onResized(handler) {
 			order.push('onResized');
 
@@ -140,12 +154,15 @@ function createSpyClient(): {
 		},
 		failNextMaximizedRead() {
 			failNextMaximized = true;
+		},
+		failNextSetTransparency() {
+			failNextTransparency = true;
 		}
 	};
 
 	return {
 		client,
-		log: { order, sizes, alwaysOnTop, decorations, resizable },
+		log: { order, sizes, alwaysOnTop, decorations, resizable, transparency },
 		controls
 	};
 }
@@ -533,25 +550,75 @@ describe('TauriWindowShell', () => {
 			// `core:window:default`.
 			expect(readCapabilities().permissions).toContain('core:event:allow-listen');
 		});
+
+		it('should grant the window effects permission for native Acrylic transparency', () => {
+			expect(readCapabilities().permissions).toContain('core:window:allow-set-effects');
+		});
 	});
 
 	describe('Main window configuration', () => {
-		function readWindowConfig(): { label: string; decorations: boolean } {
+		function readWindowConfig(): {
+			label: string;
+			decorations: boolean;
+			transparent?: boolean;
+			shadow?: boolean;
+		} {
 			const config = JSON.parse(
 				readFileSync(
 					fileURLToPath(new URL('../../../../src-tauri/tauri.conf.json', import.meta.url)),
 					'utf8'
 				)
-			) as { app: { windows: { label: string; decorations: boolean }[] } };
+			) as {
+				app: {
+					windows: {
+						label: string;
+						decorations: boolean;
+						transparent?: boolean;
+						shadow?: boolean;
+					}[];
+				};
+			};
 
 			return config.app.windows[0];
 		}
 
-		it('should start the main window frameless', () => {
+		it('should start the main window frameless with transparency and shadow enabled', () => {
 			// The custom title bar strip replaces the native one, so the window must be
 			// born without decorations. `setDecorations(false)` at runtime would only
 			// do it after the native bar had already flashed on screen.
-			expect(readWindowConfig()).toMatchObject({ label: 'main', decorations: false });
+			expect(readWindowConfig()).toMatchObject({
+				label: 'main',
+				decorations: false,
+				transparent: true,
+				shadow: true
+			});
+		});
+	});
+
+	describe('setTransparency', () => {
+		it('should forward enable and disable calls to the native client', async () => {
+			const { client, log } = createSpyClient();
+			const shell = new TauriWindowShell(client);
+
+			await shell.setTransparency(true);
+			await shell.setTransparency(false);
+
+			expect(log.transparency).toEqual([true, false]);
+		});
+
+		it('should swallow native errors when the OS rejects the effect', async () => {
+			const { client, controls } = createSpyClient();
+			const shell = new TauriWindowShell(client);
+
+			controls.failNextSetTransparency();
+
+			await expect(shell.setTransparency(true)).resolves.toBeUndefined();
+		});
+
+		it('should no-op when no client is injected', async () => {
+			const shell = new TauriWindowShell(null);
+
+			await expect(shell.setTransparency(true)).resolves.toBeUndefined();
 		});
 	});
 
@@ -577,6 +644,7 @@ describe('TauriWindowShell', () => {
 			await expect(shell.close()).resolves.toBeUndefined();
 			await expect(shell.isMaximized()).resolves.toBe(false);
 			await expect(shell.onMaximizedChange(() => {})).resolves.toBeTypeOf('function');
+			await expect(shell.setTransparency(true)).resolves.toBeUndefined();
 		});
 	});
 });

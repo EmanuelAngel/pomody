@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { MINI_WINDOW_DIMENSIONS, type IWindowShell } from '$lib/domain/ports/window-shell.port';
 import { FakeWindowShell } from '$tests/fakes/platform/fake-window-shell';
+import { FakeSettingsStorage } from '$tests/fakes/repositories/fake-settings-storage';
 import { WebWindowShell } from '$lib/adapters/window/web-window-shell';
 import {
 	WindowState,
@@ -75,7 +76,8 @@ describe('WindowState', () => {
 				toggleMaximize: async () => {},
 				close: async () => {},
 				isMaximized: async () => false,
-				onMaximizedChange: async () => () => {}
+				onMaximizedChange: async () => () => {},
+				setTransparency: async () => {}
 			};
 			const gatedState = createWindowState(gatedShell);
 
@@ -183,7 +185,8 @@ describe('WindowState', () => {
 					toggleMaximize: async () => {},
 					close: async () => {},
 					isMaximized: async () => true,
-					onMaximizedChange: async () => () => {}
+					onMaximizedChange: async () => () => {},
+					setTransparency: async () => {}
 				};
 				const silentState = createWindowState(silentShell);
 
@@ -254,6 +257,105 @@ describe('WindowState', () => {
 				expect(() => unsubscribe()).not.toThrow();
 				expect(webState.isMaximized).toBe(false);
 			});
+		});
+	});
+
+	describe('Transparency', () => {
+		it('should default transparencyEnabled and isTransparencyActive to false', () => {
+			expect(state.transparencyEnabled).toBe(false);
+			expect(state.isTransparencyActive).toBe(false);
+		});
+
+		it('should load initial transparencyEnabled from storage', () => {
+			const storage = new FakeSettingsStorage({ windowTransparencyEnabled: true });
+			const loaded = createWindowState(shell, storage);
+
+			expect(loaded.transparencyEnabled).toBe(true);
+			expect(loaded.isTransparencyActive).toBe(true);
+		});
+
+		it('should persist preference and call shell.setTransparency when toggled', async () => {
+			const storage = new FakeSettingsStorage();
+			const tracked = createWindowState(shell, storage);
+
+			await tracked.setTransparencyEnabled(true);
+			expect(tracked.transparencyEnabled).toBe(true);
+			expect(tracked.isTransparencyActive).toBe(true);
+			expect(storage.saveSettingsCalls).toEqual([{ windowTransparencyEnabled: true }]);
+			expect(shell.setTransparencyCalls).toEqual([true]);
+
+			await tracked.setTransparencyEnabled(false);
+			expect(tracked.transparencyEnabled).toBe(false);
+			expect(tracked.isTransparencyActive).toBe(false);
+			expect(storage.saveSettingsCalls).toEqual([
+				{ windowTransparencyEnabled: true },
+				{ windowTransparencyEnabled: false }
+			]);
+			expect(shell.setTransparencyCalls).toEqual([true, false]);
+		});
+
+		it('should keep isTransparencyActive false on unsupported platforms', async () => {
+			const unsupportedShell = new FakeWindowShell({ isSupported: false });
+			const storage = new FakeSettingsStorage({ windowTransparencyEnabled: true });
+			const unsupportedState = createWindowState(unsupportedShell, storage);
+
+			expect(unsupportedState.transparencyEnabled).toBe(true);
+			expect(unsupportedState.isTransparencyActive).toBe(false);
+
+			await unsupportedState.setTransparencyEnabled(true);
+			expect(unsupportedShell.setTransparencyCalls).toEqual([false]);
+		});
+
+		it('should sync transparency to the shell on startup', async () => {
+			const storage = new FakeSettingsStorage({ windowTransparencyEnabled: true });
+			const synced = createWindowState(shell, storage);
+
+			await synced.syncTransparency();
+
+			expect(shell.setTransparencyCalls).toEqual([true]);
+		});
+
+		it('should clear transparency on entering Mini-Player and reapply on restore', async () => {
+			const storage = new FakeSettingsStorage({ windowTransparencyEnabled: true });
+			const tracked = createWindowState(shell, storage);
+
+			await tracked.toggleMiniPlayer();
+			expect(tracked.isMiniPlayer).toBe(true);
+			expect(tracked.transparencyEnabled).toBe(true);
+			expect(tracked.isTransparencyActive).toBe(false);
+			expect(shell.setTransparencyCalls).toEqual([false]);
+
+			await tracked.toggleMiniPlayer();
+			expect(tracked.isMiniPlayer).toBe(false);
+			expect(tracked.isTransparencyActive).toBe(true);
+			expect(shell.setTransparencyCalls).toEqual([false, true]);
+		});
+
+		it('should keep native effect off if transparency is enabled while in Mini-Player', async () => {
+			const storage = new FakeSettingsStorage();
+			const tracked = createWindowState(shell, storage);
+
+			await tracked.toggleMiniPlayer();
+			await tracked.setTransparencyEnabled(true);
+
+			expect(tracked.transparencyEnabled).toBe(true);
+			expect(tracked.isTransparencyActive).toBe(false);
+			expect(shell.setTransparencyCalls).toEqual([false, false]);
+
+			await tracked.restore();
+			expect(tracked.isTransparencyActive).toBe(true);
+			expect(shell.setTransparencyCalls).toEqual([false, false, true]);
+		});
+
+		it('should not enable transparency on restore when preference is disabled', async () => {
+			const storage = new FakeSettingsStorage({ windowTransparencyEnabled: false });
+			const tracked = createWindowState(shell, storage);
+
+			await tracked.toggleMiniPlayer();
+			await tracked.restore();
+
+			expect(tracked.isTransparencyActive).toBe(false);
+			expect(shell.setTransparencyCalls).toEqual([false]);
 		});
 	});
 });

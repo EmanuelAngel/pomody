@@ -26,6 +26,7 @@ describe('Settings Storage Port & UserSettings Model', () => {
 				discordPresenceShowTask: false,
 				blockNotificationsEnabled: true,
 				blockEndTimeEnabled: false,
+				windowTransparencyEnabled: false,
 				theme: 'dark',
 				illustration: {
 					enabled: false,
@@ -40,6 +41,7 @@ describe('Settings Storage Port & UserSettings Model', () => {
 			expect(DEFAULT_USER_SETTINGS.distractionDetectorEnabled).toBe(false);
 			expect(DEFAULT_USER_SETTINGS.blockNotificationsEnabled).toBe(true);
 			expect(DEFAULT_USER_SETTINGS.blockEndTimeEnabled).toBe(false);
+			expect(DEFAULT_USER_SETTINGS.windowTransparencyEnabled).toBe(false);
 			expect(DEFAULT_USER_SETTINGS.theme).toBe('dark');
 			expect(DEFAULT_USER_SETTINGS.illustration).toBe(DEFAULT_ILLUSTRATION_SETTINGS);
 			expect(DEFAULT_USER_SETTINGS.illustration.enabled).toBe(false);
@@ -65,12 +67,14 @@ describe('Settings Storage Port & UserSettings Model', () => {
 				theme: 'dawn',
 				soundEnabled: false,
 				revitalizationEnabled: false,
-				distractionDetectorEnabled: true
+				distractionDetectorEnabled: true,
+				windowTransparencyEnabled: true
 			});
 			expect(storage.loadSettings().theme).toBe('dawn');
 			expect(storage.loadSettings().soundEnabled).toBe(false);
 			expect(storage.loadSettings().revitalizationEnabled).toBe(false);
 			expect(storage.loadSettings().distractionDetectorEnabled).toBe(true);
+			expect(storage.loadSettings().windowTransparencyEnabled).toBe(true);
 
 			storage.resetSettings();
 			expect(storage.loadSettings()).toEqual(DEFAULT_USER_SETTINGS);

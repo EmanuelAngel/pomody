@@ -15,6 +15,47 @@ mod presence_bridge;
 /// Label of the single application window, as declared in `tauri.conf.json`.
 const MAIN_WINDOW_LABEL: &str = "main";
 
+/// Returns `true` when the OS version identifies Windows 10 (major 10, build < 22000).
+/// Windows 11 reports major version 10 with build 22000 or higher.
+fn is_windows_10_build(major: u32, build: u32) -> bool {
+	major == 10 && build < 22000
+}
+
+#[cfg(target_os = "windows")]
+#[repr(C)]
+struct OsVersionInfoW {
+	dw_os_version_info_size: u32,
+	dw_major_version: u32,
+	dw_minor_version: u32,
+	dw_build_number: u32,
+	dw_platform_id: u32,
+	sz_csd_version: [u16; 128],
+}
+
+#[cfg(target_os = "windows")]
+#[link(name = "ntdll")]
+extern "system" {
+	fn RtlGetVersion(lp_version_information: *mut OsVersionInfoW) -> i32;
+}
+
+/// Detects whether the current host is Windows 10 using `ntdll!RtlGetVersion`,
+/// which bypasses compatibility shims that lie about the OS version.
+#[cfg(target_os = "windows")]
+fn is_windows_10() -> bool {
+	let mut info = OsVersionInfoW {
+		dw_os_version_info_size: std::mem::size_of::<OsVersionInfoW>() as u32,
+		dw_major_version: 0,
+		dw_minor_version: 0,
+		dw_build_number: 0,
+		dw_platform_id: 0,
+		sz_csd_version: [0; 128],
+	};
+
+	// STATUS_SUCCESS == 0
+	let status = unsafe { RtlGetVersion(&mut info) };
+	status == 0 && is_windows_10_build(info.dw_major_version, info.dw_build_number)
+}
+
 /// Menu item identifiers. Kept as constants so the builder and the handler
 /// cannot drift apart.
 const MENU_OPEN: &str = "open";
@@ -195,6 +236,16 @@ pub fn run() {
 			}
 
 			build_tray(app.handle())?;
+
+			#[cfg(target_os = "windows")]
+			if is_windows_10() {
+				if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
+					if let Err(err) = window.set_shadow(false) {
+						log::warn!("failed to disable DWM shadow on Windows 10: {err}");
+					}
+				}
+			}
+
 			Ok(())
 		})
 		.on_window_event(|window, event| {
@@ -209,4 +260,24 @@ pub fn run() {
 		})
 		.run(tauri::generate_context!())
 		.expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+	use super::is_windows_10_build;
+
+	#[test]
+	fn detects_windows_10_builds() {
+		assert!(is_windows_10_build(10, 10240));
+		assert!(is_windows_10_build(10, 19045));
+		assert!(is_windows_10_build(10, 21999));
+	}
+
+	#[test]
+	fn excludes_windows_11_and_other_major_versions() {
+		assert!(!is_windows_10_build(10, 22000));
+		assert!(!is_windows_10_build(10, 22631));
+		assert!(!is_windows_10_build(11, 22000));
+		assert!(!is_windows_10_build(6, 9600));
+	}
 }

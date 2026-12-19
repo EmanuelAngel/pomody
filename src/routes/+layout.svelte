@@ -104,6 +104,7 @@
 	 */
 	onMount(() => {
 		void appBootstrap.restore();
+		void windowState.syncTransparency();
 		updateState.start();
 		presenceState.start();
 
@@ -121,6 +122,18 @@
 		void tasksState.activeTask?.title;
 		void localeState.current;
 		presenceState.sync();
+	});
+
+	$effect(() => {
+		if (windowState.isTransparencyActive) {
+			document.documentElement.dataset.transparency = 'true';
+		} else {
+			delete document.documentElement.dataset.transparency;
+		}
+
+		return () => {
+			delete document.documentElement.dataset.transparency;
+		};
 	});
 
 	/**
