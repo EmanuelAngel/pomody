@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.32.0](https://github.com/EmanuelAngel/pomody/compare/pomody-v0.31.0...pomody-v0.32.0) (2026-12-19)
+
+
+### Features
+
+* **timer:** mark active sessions and announce their end ([#265](https://github.com/EmanuelAngel/pomody/issues/265)) ([5cdfecb](https://github.com/EmanuelAngel/pomody/commit/5cdfecb4617836ea8a229b8edf0ca3e41867fb8a))
+
 ## [0.31.0](https://github.com/EmanuelAngel/pomody/compare/pomody-v0.30.0...pomody-v0.31.0) (2026-12-19)
 
 
