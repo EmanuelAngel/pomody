@@ -6,7 +6,7 @@
 	"timer_mode_long_break": "LONG BREAK",
 	"timer_time_remaining": "Time remaining: {time}",
 	"timer_cycle_status": "Pomodoro cycle: {completed} of {total} rounds completed",
-	"timer_session_chip": "Session · {current}/{total}",
+	"timer_session_chip": "You're in a session",
 	"timer_waiting_since_paused": "Paused for {elapsed}",
 	"timer_waiting_since_completed": "Block finished {elapsed} ago",
 	"timer_block_end_time": "Ends at {time}",

@@ -10,25 +10,25 @@ Pomody tiene dos formas de correr el timer: foco libre y una **sesión** (un `Se
 
 ## 2. Indicador de sesión
 
-Un chip bajo los circulitos de ronda, dentro del arco del timer: **«Sesión · 2/4»**.
+El ícono de Planning (`ListChecks`) bajo los circulitos de ronda, dentro del arco del timer, con un tooltip **«Estás en una sesión»**; los circulitos pasan a contar los bloques de foco de la sesión, no las rondas del ciclo.
 
-| Condición                                 | Chip |
-| ----------------------------------------- | ---- |
-| Hay una sesión activa (`isSessionActive`) | Sí   |
-| No hay plan                               | No   |
-| El plan se completó                       | No   |
-| Mini-Player                               | No   |
+| Condición                                 | Ícono |
+| ----------------------------------------- | ----- |
+| Hay una sesión activa (`isSessionActive`) | Sí    |
+| No hay plan                               | No    |
+| El plan se completó                       | No    |
+| Mini-Player                               | No    |
 
-- No existe un estado «Foco libre» ni «Sesión completada»: el chip está o no está.
-- `N/M` cuenta **bloques de foco**. Un plan lista sus descansos como bloques propios (4 focos son 7 bloques), pero el usuario piensa en focos. `N` es el foco en curso, o el que acaba de terminar mientras la sesión está en el descanso que le sigue.
-- La fila del chip tiene alto fijo y siempre está reservada: el reloj no se mueve al empezar o terminar una sesión.
+- No existe un estado «Foco libre» ni «Sesión completada»: el ícono está o no está.
+- Con sesión activa los **circulitos cuentan los bloques de foco de la sesión** (uno por foco, hasta 24), en vez de las rondas hasta el descanso largo. Un plan lista sus descansos como bloques propios (4 focos son 7 bloques), pero el usuario piensa en focos. El foco en curso es el circulito con aro; durante el descanso que le sigue, ese foco ya figura como hecho. Pasados 10 circulitos se achican para seguir en una sola fila. Sin sesión, los circulitos siguen siendo las rondas del ciclo.
+- La fila del ícono tiene alto fijo y siempre está reservada: el reloj no se mueve al empezar o terminar una sesión.
 
 ### Arquitectura
 
 ```text
 src/lib/
 ├── state/planning.svelte.ts                    # sessionProgress: { current, total } | null
-├── components/timer/timer-display.svelte       # prop `session`, chip con shadcn-svelte Badge
+├── components/timer/timer-display.svelte       # prop `session`: circulitos por foco + ícono con SimpleTooltip
 ├── components/timer/timer.svelte               # pasa planningState.sessionProgress
 └── messages/{en,es}.json                       # timer_session_chip
 ```
