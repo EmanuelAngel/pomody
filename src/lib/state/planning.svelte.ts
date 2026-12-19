@@ -61,6 +61,12 @@ function parseTimeToTimestamp(timeStr: string, baseDate = new SvelteDate()): num
 	return d.getTime();
 }
 
+/** Position of the active session in its focus blocks: `current` of `total`. */
+export interface SessionProgress {
+	readonly current: number;
+	readonly total: number;
+}
+
 /**
  * Reactive state store managing Session Planning and Timer Lifecycle orchestration
  * with Svelte 5 Runes ($state, $derived).
@@ -121,6 +127,30 @@ export class PlanningState {
 			return null;
 		}
 		return this._activePlan.blocks[this._activeBlockIndex] ?? null;
+	});
+
+	/**
+	 * Where the active session stands, counted in focus blocks only (a plan lists its breaks as
+	 * blocks of their own, so 4 focus blocks are 7 plan blocks). `current` is the focus block
+	 * being run, or the one just finished while the session sits on the break after it.
+	 * `null` whenever no session is active: a completed plan is not a session in progress.
+	 */
+	public readonly sessionProgress = $derived.by<SessionProgress | null>(() => {
+		const plan = this._activePlan;
+		if (plan === null || !this.isSessionActive) {
+			return null;
+		}
+
+		const focusBlocks = plan.blocks.filter((block) => block.mode === 'focus');
+		const finished = focusBlocks.filter(
+			(block) => block.status === 'completed' || block.status === 'skipped'
+		).length;
+		const running = this.activeBlock?.mode === 'focus' ? 1 : 0;
+
+		return {
+			current: Math.min(finished + running, focusBlocks.length),
+			total: focusBlocks.length
+		};
 	});
 
 	public readonly currentSessionConfig = $derived.by<TimerConfig>(() => ({

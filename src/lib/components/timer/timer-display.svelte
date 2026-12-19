@@ -1,19 +1,24 @@
 <script lang="ts">
 	import type { TimerMode } from '$lib/domain/timer/timer-fsm';
 	import { t } from '$lib/state/locale.svelte';
+	import { Badge } from '$lib/components/ui/badge';
+	import type { SessionProgress } from '$lib/state/planning.svelte';
 
 	interface Props {
 		formattedTime: string;
 		mode: TimerMode;
 		currentRound: number;
 		roundsBeforeLongBreak?: number;
+		/** Focus-block progress of the active session; `null` (or omitted) draws no chip. */
+		session?: SessionProgress | null;
 	}
 
 	let {
 		formattedTime,
 		mode = 'focus',
 		currentRound = 1,
-		roundsBeforeLongBreak = 4
+		roundsBeforeLongBreak = 4,
+		session = null
 	}: Props = $props();
 
 	const modeLabel = $derived.by(() => {
@@ -116,5 +121,22 @@
 				></span>
 			{/if}
 		{/each}
+	</div>
+
+	<!--
+		Session chip. The row is always there, so the clock never moves when a session starts
+		or ends; the chip only exists while a session plan is active.
+	-->
+	<div class="mt-3 grid h-5 place-items-center sm:mt-4">
+		{#if session !== null}
+			<Badge
+				variant="outline"
+				data-session-chip
+				class="tabular-nums"
+				style="color: {modeTextColor}; border-color: color-mix(in srgb, {modeColor} 45%, transparent);"
+			>
+				{t.timer_session_chip({ current: session.current, total: session.total })}
+			</Badge>
+		{/if}
 	</div>
 </div>

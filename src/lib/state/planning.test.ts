@@ -312,6 +312,49 @@ describe('PlanningState', () => {
 		});
 	});
 
+	describe('sessionProgress', () => {
+		it('is null while no session is active', () => {
+			expect(state.sessionProgress).toBeNull();
+		});
+
+		it('counts focus blocks only, not the breaks between them', async () => {
+			await state.startSession();
+
+			// 4 focus blocks are 7 plan blocks (F B F B F B F).
+			expect(state.activePlan?.blocks).toHaveLength(7);
+			expect(state.sessionProgress).toEqual({ current: 1, total: 4 });
+		});
+
+		it('keeps the focus block just finished while on the break after it', async () => {
+			await state.startSession();
+			await state.onTimerBlockCompleted('focus');
+
+			expect(state.activeBlock?.mode).toBe('shortBreak');
+			expect(state.sessionProgress).toEqual({ current: 1, total: 4 });
+
+			await state.onTimerBlockCompleted('shortBreak');
+
+			expect(state.sessionProgress).toEqual({ current: 2, total: 4 });
+		});
+
+		it('is null once the last block completes', async () => {
+			state.setBlockCount(1);
+			await state.startSession();
+			expect(state.sessionProgress).toEqual({ current: 1, total: 1 });
+
+			await state.onTimerBlockCompleted('focus');
+
+			expect(state.sessionProgress).toBeNull();
+		});
+
+		it('is null after the session is ended', async () => {
+			await state.startSession();
+			await state.endSession();
+
+			expect(state.sessionProgress).toBeNull();
+		});
+	});
+
 	describe('endSession', () => {
 		it('should clear active plan from repository, reset state, and reset timer', async () => {
 			await state.startSession();
