@@ -131,7 +131,7 @@
 		Session marker: the Planning icon, with a tooltip. The row is always there, so the clock
 		never moves when a session starts or ends; the icon only exists while a session is active.
 	-->
-	<div class="mt-3 grid h-8 place-items-center sm:mt-4">
+	<div class="mt-3 grid h-9 place-items-center sm:mt-4">
 		{#if session !== null}
 			<SimpleTooltip text={label} side="bottom">
 				{#snippet children({ props })}
@@ -143,11 +143,11 @@
 						class={badgeVariants({
 							variant: 'secondary',
 							class:
-								'h-8 cursor-default px-3.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
+								'h-9 cursor-default px-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
 						})}
 						style="color: {modeTextColor}; background-color: color-mix(in srgb, {modeColor} 12%, transparent);"
 					>
-						<ListChecks class="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+						<ListChecks class="size-5" aria-hidden="true" />
 					</button>
 				{/snippet}
 			</SimpleTooltip>
