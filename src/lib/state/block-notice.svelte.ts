@@ -14,9 +14,21 @@ import {
 	type TimerSnapshot,
 	type Unsubscribe
 } from '../domain/timer/timer-fsm';
+import type { BlockCompletedEvent } from '../domain/events/block-completed.event';
+import { formatSessionDuration, type SessionSummary } from '../domain/planning/session-summary';
 import { t } from '$lib/state/locale.svelte';
 import { windowState } from './windowState.svelte';
 import { timerState } from './timer.svelte';
+import { planningState } from './planning.svelte';
+
+/**
+ * The slice of the session plan this state needs: whether a completed block ends the session,
+ * and when a session ends naturally. `PlanningState` satisfies it.
+ */
+export interface BlockNoticeSessionSource {
+	endsSession(event: BlockCompletedEvent): boolean;
+	onSessionCompleted(listener: (summary: SessionSummary) => void): () => void;
+}
 
 /**
  * The slice of the timer this state needs: when a block completed, how long the cycle is,
@@ -40,6 +52,11 @@ export interface BlockNoticeStateOptions {
 	readonly isWindowUnattended?: () => boolean;
 	/** True while the window stays on top (Mini-Player), where the phase change is already visible. */
 	readonly isAlwaysOnTop?: () => boolean;
+	/**
+	 * The session plan whose natural end is announced. Optional: without it the state only
+	 * announces block ends, exactly as before sessions existed.
+	 */
+	readonly session?: BlockNoticeSessionSource;
 }
 
 /** DOM-only predicate of "the user is not looking at Pomody" (spec S2). */
@@ -71,8 +88,10 @@ export class BlockNoticeState {
 	private readonly timer: BlockNoticeTimerSource;
 	private readonly isWindowUnattended: () => boolean;
 	private readonly isAlwaysOnTop: () => boolean;
+	private readonly session: BlockNoticeSessionSource | null;
 	private readonly unsubscribe: Unsubscribe;
 	private readonly unsubscribeSnapshot: Unsubscribe;
+	private readonly unsubscribeSession: Unsubscribe | null;
 
 	private _enabled = $state<boolean>(false);
 	private _permissionDenied = $state<boolean>(false);
@@ -92,8 +111,11 @@ export class BlockNoticeState {
 		// renders it on first paint, so a persisted OFF must be visible before any mount.
 		this._enabled = this.settingsStorage.loadSettings().blockNotificationsEnabled;
 
+		this.session = options.session ?? null;
 		this.unsubscribe = this.timer.onEvent((event) => this.handleEvent(event));
 		this.unsubscribeSnapshot = this.timer.subscribe((snapshot) => this.handleSnapshot(snapshot));
+		this.unsubscribeSession =
+			this.session?.onSessionCompleted((summary) => this.handleSessionCompleted(summary)) ?? null;
 	}
 
 	public get enabled(): boolean {
@@ -109,6 +131,7 @@ export class BlockNoticeState {
 	public dispose(): void {
 		this.unsubscribe();
 		this.unsubscribeSnapshot();
+		this.unsubscribeSession?.();
 		this.dismissToast();
 	}
 
@@ -174,7 +197,12 @@ export class BlockNoticeState {
 			return;
 		}
 
-		if (this.isAlwaysOnTop() || !this.isWindowUnattended()) {
+		// The last block of a plan ends the session: the session notice replaces its next-phase notice.
+		if (this.session?.endsSession(event)) {
+			return;
+		}
+
+		if (!this.canAnnounce()) {
 			return;
 		}
 
@@ -183,8 +211,27 @@ export class BlockNoticeState {
 			event.round,
 			this.timer.config.roundsBeforeLongBreak
 		);
-		const notice = buildNotice(event.mode, step.nextMode);
+		this.announce(buildNotice(event.mode, step.nextMode));
+	}
 
+	/**
+	 * Announces a natural end of the session (spec S4), through the same channels and under the same
+	 * gating as a block end. The session notice names the focus done, never a next phase.
+	 */
+	private handleSessionCompleted(summary: SessionSummary): void {
+		if (!this.canAnnounce()) {
+			return;
+		}
+
+		this.announce(buildSessionNotice(summary));
+	}
+
+	/** The one predicate both kinds of notice share: switch on, window unattended, not on top. */
+	private canAnnounce(): boolean {
+		return this._enabled && !this.isAlwaysOnTop() && this.isWindowUnattended();
+	}
+
+	private announce(notice: BlockNotice): void {
 		this.showToast(notice);
 
 		try {
@@ -244,6 +291,29 @@ function buildNotice(completed: TimerMode, next: TimerMode): BlockNotice {
 	};
 }
 
+/**
+ * Title names what ended the session; the body names what the user did in it. Every focus block
+ * done reads as a count and a total time, a partial plan as done-of-total.
+ */
+function buildSessionNotice(summary: SessionSummary): BlockNotice {
+	const duration = formatSessionDuration(summary.focusSeconds);
+	let body: string;
+
+	if (summary.focusDone < summary.focusTotal) {
+		body = t.session_notice_body_partial({
+			done: summary.focusDone,
+			total: summary.focusTotal,
+			duration
+		});
+	} else if (summary.focusTotal === 1) {
+		body = t.session_notice_body_one({ duration });
+	} else {
+		body = t.session_notice_body_all({ count: summary.focusTotal, duration });
+	}
+
+	return { title: t.session_notice_title(), body };
+}
+
 function titleFor(mode: TimerMode): string {
 	switch (mode) {
 		case 'focus':
@@ -283,4 +353,7 @@ export function createBlockNoticeState(options: BlockNoticeStateOptions): BlockN
  * Global singleton consumed by the Behavior panel and, from PR 2, by the toast host.
  * It is wired to `timerState` here and nowhere else: the app already has one timer.
  */
-export const blockNoticeState = createBlockNoticeState({ timer: timerState });
+export const blockNoticeState = createBlockNoticeState({
+	timer: timerState,
+	session: planningState
+});

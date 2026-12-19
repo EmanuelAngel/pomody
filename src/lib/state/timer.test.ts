@@ -383,6 +383,106 @@ describe('TimerState Composition Root', () => {
 			mockAudioNotifier = new FakeAudioNotifier();
 		});
 
+		describe('session end probe (T2, S5)', () => {
+			it('plays the session chime instead of the block chime when the probe says the block ends the session', () => {
+				const timer = createTimerState(undefined, mockTicker, mockAudioNotifier);
+				timer.setSessionEndProbe(() => true);
+				timer.start();
+
+				mockTicker.simulateTick(1500000);
+
+				expect(timer.state).toBe('completed');
+				expect(mockAudioNotifier.notifySessionCompletedCalls).toBe(1);
+				expect(mockAudioNotifier.notifyBlockCompletedCalls).toEqual([]);
+
+				timer.destroy();
+			});
+
+			it('hands the completed block to the probe as a block-completed event', () => {
+				const timer = createTimerState(undefined, mockTicker, mockAudioNotifier);
+				const probed: string[] = [];
+				timer.setSessionEndProbe((event) => {
+					probed.push(`${event.type}:${event.mode}`);
+					return false;
+				});
+				timer.start();
+
+				mockTicker.simulateTick(1500000);
+
+				expect(probed).toEqual(['block-completed:focus']);
+
+				timer.destroy();
+			});
+
+			it('plays the block chime when the probe says the block does not end the session', () => {
+				const timer = createTimerState(undefined, mockTicker, mockAudioNotifier);
+				timer.setSessionEndProbe(() => false);
+				timer.start();
+
+				mockTicker.simulateTick(1500000);
+
+				expect(mockAudioNotifier.notifyBlockCompletedCalls).toEqual(['focus']);
+				expect(mockAudioNotifier.notifySessionCompletedCalls).toBe(0);
+
+				timer.destroy();
+			});
+
+			it('keeps the block chime when no session is bound (existing behavior)', () => {
+				const timer = createTimerState(undefined, mockTicker, mockAudioNotifier);
+				timer.start();
+
+				mockTicker.simulateTick(1500000);
+
+				expect(mockAudioNotifier.notifyBlockCompletedCalls).toEqual(['focus']);
+				expect(mockAudioNotifier.notifySessionCompletedCalls).toBe(0);
+
+				timer.destroy();
+			});
+
+			it('goes back to the block chime once the probe is cleared', () => {
+				const timer = createTimerState(undefined, mockTicker, mockAudioNotifier);
+				timer.setSessionEndProbe(() => true);
+				timer.setSessionEndProbe(null);
+				timer.start();
+
+				mockTicker.simulateTick(1500000);
+
+				expect(mockAudioNotifier.notifyBlockCompletedCalls).toEqual(['focus']);
+				expect(mockAudioNotifier.notifySessionCompletedCalls).toBe(0);
+
+				timer.destroy();
+			});
+
+			it('plays nothing when sound is off, even if the probe says the block ends the session', () => {
+				const timer = createTimerState(undefined, mockTicker, mockAudioNotifier);
+				timer.setSoundEnabled(false);
+				timer.setSessionEndProbe(() => true);
+				timer.start();
+
+				mockTicker.simulateTick(1500000);
+
+				expect(timer.state).toBe('completed');
+				expect(mockAudioNotifier.notifySessionCompletedCalls).toBe(0);
+				expect(mockAudioNotifier.notifyBlockCompletedCalls).toEqual([]);
+
+				timer.destroy();
+			});
+
+			it('is never asked about a skipped block', () => {
+				const timer = createTimerState(undefined, mockTicker, mockAudioNotifier);
+				const probe = vi.fn(() => true);
+				timer.setSessionEndProbe(probe);
+				timer.start();
+
+				timer.skip();
+
+				expect(probe).not.toHaveBeenCalled();
+				expect(mockAudioNotifier.notifySessionCompletedCalls).toBe(0);
+
+				timer.destroy();
+			});
+		});
+
 		it('should default soundEnabled to true', () => {
 			const timer = createTimerState(undefined, mockTicker, mockAudioNotifier);
 			expect(timer.soundEnabled).toBe(true);

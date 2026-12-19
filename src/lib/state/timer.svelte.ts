@@ -14,6 +14,7 @@ import {
 	type TimerRestoreDecision
 } from '../domain/timer/timer-snapshot.entity';
 import { projectBlockEnd } from '../domain/timer/block-end';
+import type { BlockCompletedEvent } from '../domain/events/block-completed.event';
 import type { ITimerStateRepository } from '../domain/ports/timer-state-repository.port';
 import { WebWorkerTimerTicker } from '../adapters/worker/timer-worker';
 import type { ITimerTicker } from '../domain/ports/timer-ticker.port';
@@ -60,6 +61,8 @@ export class TimerState {
 	private readonly unsubscribe: Unsubscribe;
 	private readonly unsubscribeEvents: Unsubscribe;
 	private _planBinding: TimerPlanBinding | null = null;
+	/** Asks, for each completed block, whether it ends the active session. Null when none is bound. */
+	private _sessionEndProbe: ((event: BlockCompletedEvent) => boolean) | null = null;
 	/**
 	 * Clock instant at which the timer started waiting for the user: when it was paused or when a
 	 * block finished and nobody pressed continue. `null` in every other state.
@@ -292,7 +295,13 @@ export class TimerState {
 
 		this.unsubscribeEvents = this.fsm.onEvent((event) => {
 			if (event.type === 'block-completed' && this._soundEnabled) {
-				void this.audioNotifier.notifyBlockCompleted(event.mode);
+				const endsSession = this._sessionEndProbe?.(event) ?? false;
+				// One chime per completed block: the session chime replaces the block chime, never adds to it
+				if (endsSession) {
+					void this.audioNotifier.notifySessionCompleted();
+				} else {
+					void this.audioNotifier.notifyBlockCompleted(event.mode);
+				}
 			}
 		});
 	}
@@ -385,6 +394,14 @@ export class TimerState {
 			subscriber(this._config);
 		}
 		this.persistNow();
+	}
+
+	/**
+	 * Lets the owner of the session plan tell the timer whether a completed block ends the session,
+	 * so the completion plays the session chime instead of the block chime. Null unbinds it.
+	 */
+	public setSessionEndProbe(probe: ((event: BlockCompletedEvent) => boolean) | null): void {
+		this._sessionEndProbe = probe;
 	}
 
 	/**

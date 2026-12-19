@@ -14,11 +14,12 @@ Forecast: 2 tasks. T1: session chip on the timer face. T2: session-end notice + 
 
 ## Tasks
 
-- [ ] **T1** (S1, S2, S3) | Route: inline | Commit: — | `PlanningState.sessionProgress`, chip in `timer-display.svelte`, i18n, docs.
-- [ ] **T2** (S4, S5) | Route: inline | Commit: — | `PlanningState` session-completed channel, `IAudioNotifier.notifySessionCompleted`, block-notice session branch, i18n.
+- [x] **T1** (S1, S2, S3) | Route: inline | Commit: `4b0e22f` (273 lines, `Risk: none`) | `PlanningState.sessionProgress`, chip in `timer-display.svelte`, i18n, docs.
+- [x] **T2** (S4, S5) | Route: delegated (`gentle-ai-worker`, context backstop) | Commit: see git log (`Risk: item 6` is not named; shared chime handler covered by existing-behavior tests) | `PlanningState` session-completed channel, `IAudioNotifier.notifySessionCompleted`, block-notice session branch, i18n.
 
 ## Log
 
 - **L1** (user): "Muchas veces me pasa que creo que estoy en una sesión de planificación y no, entonces me enojo. Tiene que haber algún indicador visual en la pantalla del timer que diga que estás en una sesión, ¿qué sugieres? También que te notifique de alguna manera, ya sea con un sonido distintivo o una toast interna o de windows cuando una sesión termina. Encaremos esas dos cosas acá."
 - **L2** (user): "3. debajo de los circulitos de rondas 4. b 5. No, el mini player ya tiene bastante informacion" (Q1, Q6, Q7 accepted).
 - **L3** (user): "solo me importa que cuando hay una sesion activa lo diga, y sino no." / "hacé lo que quieras" for the remaining questions.
+- **L4** (worker): `endsSession` records its answer per event object (identity), not by timestamp: two completions in the same millisecond collided, and the plan advancing past a break made the break read as the last block.
