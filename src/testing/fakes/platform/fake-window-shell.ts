@@ -32,6 +32,8 @@ export class FakeWindowShell implements IWindowShell {
 	public closeCallCount = 0;
 	public isMaximizedCallCount = 0;
 	public onMaximizedChangeCallCount = 0;
+	public transparencyEnabled = false;
+	public setTransparencyCalls: boolean[] = [];
 	public lastDimensions?: WindowDimensions;
 	private maximizedListeners = new Set<(maximized: boolean) => void>();
 
@@ -86,6 +88,11 @@ export class FakeWindowShell implements IWindowShell {
 		};
 	}
 
+	public async setTransparency(enabled: boolean): Promise<void> {
+		this.transparencyEnabled = enabled;
+		this.setTransparencyCalls.push(enabled);
+	}
+
 	/** Simulates a maximize/restore performed by the OS, outside the app's own controls. */
 	public emitMaximizedChange(maximized: boolean): void {
 		this.setMaximized(maximized);
@@ -114,6 +121,8 @@ export class FakeWindowShell implements IWindowShell {
 		this.closeCallCount = 0;
 		this.isMaximizedCallCount = 0;
 		this.onMaximizedChangeCallCount = 0;
+		this.transparencyEnabled = false;
+		this.setTransparencyCalls = [];
 		this.maximizedListeners.clear();
 		this.lastDimensions = undefined;
 	}

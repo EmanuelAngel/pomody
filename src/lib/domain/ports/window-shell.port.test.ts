@@ -56,7 +56,8 @@ describe('Window Shell Port', () => {
 				toggleMaximize: async () => {},
 				close: async () => {},
 				isMaximized: async () => false,
-				onMaximizedChange: async () => () => {}
+				onMaximizedChange: async () => () => {},
+				setTransparency: async () => {}
 			};
 		}
 
@@ -67,6 +68,7 @@ describe('Window Shell Port', () => {
 			expect(typeof shell.enterMiniPlayer).toBe('function');
 			expect(typeof shell.restoreMainWindow).toBe('function');
 			expect(typeof shell.isAlwaysOnTop).toBe('function');
+			expect(typeof shell.setTransparency).toBe('function');
 		});
 
 		it('should expose the window control operations of the title bar strip', () => {

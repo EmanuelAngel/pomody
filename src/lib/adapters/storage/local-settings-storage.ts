@@ -31,6 +31,7 @@ export interface StoredSettingsEnvelope {
 	readonly distractionDetectorEnabled?: boolean;
 	readonly blockNotificationsEnabled?: boolean;
 	readonly blockEndTimeEnabled?: boolean;
+	readonly windowTransparencyEnabled?: boolean;
 	readonly theme: Theme;
 	readonly illustration?: IllustrationSettings;
 }
@@ -146,6 +147,10 @@ export class LocalSettingsStorage implements ISettingsStorage {
 				patch.blockEndTimeEnabled !== undefined
 					? patch.blockEndTimeEnabled
 					: current.blockEndTimeEnabled,
+			windowTransparencyEnabled:
+				patch.windowTransparencyEnabled !== undefined
+					? patch.windowTransparencyEnabled
+					: current.windowTransparencyEnabled,
 			theme: patch.theme !== undefined ? patch.theme : current.theme,
 			illustration: {
 				...current.illustration,
@@ -163,6 +168,7 @@ export class LocalSettingsStorage implements ISettingsStorage {
 			distractionDetectorEnabled: validated.distractionDetectorEnabled,
 			blockNotificationsEnabled: validated.blockNotificationsEnabled,
 			blockEndTimeEnabled: validated.blockEndTimeEnabled,
+			windowTransparencyEnabled: validated.windowTransparencyEnabled,
 			theme: validated.theme,
 			illustration: validated.illustration
 		};
@@ -256,6 +262,10 @@ export class LocalSettingsStorage implements ISettingsStorage {
 			? obj.blockEndTimeEnabled
 			: DEFAULT_USER_SETTINGS.blockEndTimeEnabled;
 
+		const windowTransparencyEnabled = isValidBoolean(obj.windowTransparencyEnabled)
+			? obj.windowTransparencyEnabled
+			: DEFAULT_USER_SETTINGS.windowTransparencyEnabled;
+
 		const theme = isValidTheme(obj.theme) ? obj.theme : DEFAULT_USER_SETTINGS.theme;
 
 		const illustrationObj =
@@ -293,6 +303,7 @@ export class LocalSettingsStorage implements ISettingsStorage {
 			distractionDetectorEnabled,
 			blockNotificationsEnabled,
 			blockEndTimeEnabled,
+			windowTransparencyEnabled,
 			theme,
 			illustration: {
 				enabled: illustrationEnabled,

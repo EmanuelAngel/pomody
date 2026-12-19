@@ -67,5 +67,12 @@ describe('WebWindowShell', () => {
 
 			expect(seen).toEqual([]);
 		});
+
+		it('should resolve setTransparency as a no-op without throwing', async () => {
+			const shell = new WebWindowShell();
+
+			await expect(shell.setTransparency(true)).resolves.toBeUndefined();
+			await expect(shell.setTransparency(false)).resolves.toBeUndefined();
+		});
 	});
 });

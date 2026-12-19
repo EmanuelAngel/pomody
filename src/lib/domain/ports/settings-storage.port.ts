@@ -44,6 +44,11 @@ export interface UserSettings {
 	 * Off by default: the label is opt-in, and payloads stored before this setting existed stay off.
 	 */
 	readonly blockEndTimeEnabled: boolean;
+	/**
+	 * Whether native Windows Acrylic transparency is enabled for the main desktop window.
+	 * Off by default, desktop-only, and never applied while the Mini-Player is active.
+	 */
+	readonly windowTransparencyEnabled: boolean;
 	readonly theme: Theme;
 	readonly illustration: IllustrationSettings;
 }
@@ -58,6 +63,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = Object.freeze({
 	distractionDetectorEnabled: false,
 	blockNotificationsEnabled: true,
 	blockEndTimeEnabled: false,
+	windowTransparencyEnabled: false,
 	theme: 'dark',
 	illustration: DEFAULT_ILLUSTRATION_SETTINGS
 });

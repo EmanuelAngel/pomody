@@ -66,6 +66,7 @@ describe('LocalSettingsStorage', () => {
 				distractionDetectorEnabled: true,
 				blockNotificationsEnabled: false,
 				blockEndTimeEnabled: true,
+				windowTransparencyEnabled: true,
 				theme: 'dawn',
 				illustration: {
 					enabled: true,
@@ -87,6 +88,7 @@ describe('LocalSettingsStorage', () => {
 			expect(envelope.revitalizationEnabled).toBe(false);
 			expect(envelope.distractionDetectorEnabled).toBe(true);
 			expect(envelope.blockNotificationsEnabled).toBe(false);
+			expect(envelope.windowTransparencyEnabled).toBe(true);
 			expect(envelope.theme).toBe('dawn');
 
 			const loaded = storageAdapter.loadSettings();
@@ -413,6 +415,26 @@ describe('LocalSettingsStorage', () => {
 
 			mockStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ soundEnabled: true }));
 			expect(storageAdapter.loadSettings().blockEndTimeEnabled).toBe(false);
+		});
+
+		it('validates windowTransparencyEnabled boolean type and falls back to the default off', () => {
+			mockStorage.setItem(
+				SETTINGS_STORAGE_KEY,
+				JSON.stringify({ windowTransparencyEnabled: true })
+			);
+			expect(storageAdapter.loadSettings().windowTransparencyEnabled).toBe(true);
+
+			mockStorage.setItem(
+				SETTINGS_STORAGE_KEY,
+				JSON.stringify({ windowTransparencyEnabled: 'true' })
+			);
+			expect(storageAdapter.loadSettings().windowTransparencyEnabled).toBe(false);
+
+			mockStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ windowTransparencyEnabled: 1 }));
+			expect(storageAdapter.loadSettings().windowTransparencyEnabled).toBe(false);
+
+			mockStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ soundEnabled: true }));
+			expect(storageAdapter.loadSettings().windowTransparencyEnabled).toBe(false);
 		});
 
 		it('validates distractionDetectorEnabled boolean type and falls back to the default off', () => {

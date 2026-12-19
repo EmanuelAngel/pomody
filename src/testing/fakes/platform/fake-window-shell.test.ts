@@ -24,6 +24,8 @@ describe('FakeWindowShell', () => {
 		expect(shell.closeCallCount).toBe(0);
 		expect(shell.isMaximizedCallCount).toBe(0);
 		expect(shell.onMaximizedChangeCallCount).toBe(0);
+		expect(shell.transparencyEnabled).toBe(false);
+		expect(shell.setTransparencyCalls).toEqual([]);
 	});
 
 	it('flips to mini mode and records the requested dimensions on enterMiniPlayer', async () => {
@@ -97,6 +99,7 @@ describe('FakeWindowShell', () => {
 		await shell.toggleMaximize();
 		await shell.close();
 		await shell.onMaximizedChange(() => {});
+		await shell.setTransparency(true);
 
 		shell.reset();
 
@@ -111,6 +114,8 @@ describe('FakeWindowShell', () => {
 		expect(shell.toggleMaximizeCallCount).toBe(0);
 		expect(shell.closeCallCount).toBe(0);
 		expect(shell.onMaximizedChangeCallCount).toBe(0);
+		expect(shell.transparencyEnabled).toBe(false);
+		expect(shell.setTransparencyCalls).toEqual([]);
 	});
 
 	describe('window controls', () => {
@@ -199,6 +204,17 @@ describe('FakeWindowShell', () => {
 			expect(first).toEqual([true]);
 			expect(second).toEqual([true]);
 		});
+	});
+
+	it('records setTransparency calls and tracks transparencyEnabled', async () => {
+		const shell = new FakeWindowShell();
+
+		await shell.setTransparency(true);
+		expect(shell.transparencyEnabled).toBe(true);
+
+		await shell.setTransparency(false);
+		expect(shell.transparencyEnabled).toBe(false);
+		expect(shell.setTransparencyCalls).toEqual([true, false]);
 	});
 
 	it('conforms strictly to the IWindowShell interface', () => {
