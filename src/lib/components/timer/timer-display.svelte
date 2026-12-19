@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { TimerMode } from '$lib/domain/timer/timer-fsm';
 	import { t } from '$lib/state/locale.svelte';
+	import { badgeVariants } from '$lib/components/ui/badge';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import SimpleTooltip from '$lib/components/common/simple-tooltip.svelte';
 	import type { SessionProgress } from '$lib/state/planning.svelte';
@@ -158,10 +159,14 @@
 						data-session-chip
 						type="button"
 						aria-label={label}
-						class="grid size-6 cursor-default place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-						style="color: {modeTextColor};"
+						class={badgeVariants({
+							variant: 'secondary',
+							class:
+								'h-6 cursor-default px-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
+						})}
+						style="color: {modeTextColor}; background-color: color-mix(in srgb, {modeColor} 12%, transparent);"
 					>
-						<ListChecks class="size-4" aria-hidden="true" />
+						<ListChecks class="size-3.5" aria-hidden="true" />
 					</button>
 				{/snippet}
 			</SimpleTooltip>

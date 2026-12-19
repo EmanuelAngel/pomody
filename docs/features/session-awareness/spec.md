@@ -10,7 +10,7 @@ Pomody tiene dos formas de correr el timer: foco libre y una **sesión** (un `Se
 
 ## 2. Indicador de sesión
 
-El ícono de Planning (`ListChecks`) bajo los circulitos de ronda, dentro del arco del timer, con un tooltip **«Estás en una sesión»**; los circulitos pasan a contar los bloques de foco de la sesión, no las rondas del ciclo.
+Un chip con el ícono de Planning (`ListChecks`) bajo los circulitos de ronda, dentro del arco del timer, con un tooltip **«Estás en una sesión»**; los circulitos pasan a contar los bloques de foco de la sesión, no las rondas del ciclo.
 
 | Condición                                 | Ícono |
 | ----------------------------------------- | ----- |
