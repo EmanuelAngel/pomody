@@ -123,7 +123,9 @@
 		role="group"
 		aria-label="Window title bar"
 		ondblclick={handleDoubleClick}
-		class="fixed inset-x-0 top-0 z-40 flex h-8 items-center justify-end bg-background select-none"
+		class="fixed inset-x-0 top-0 z-40 flex h-8 items-center justify-end {windowState.isTransparencyActive
+			? 'bg-transparent'
+			: 'bg-background'} select-none"
 	>
 		<!-- Right: window controls. Never a drag region: a drag surface under a button eats its clicks. -->
 		<div

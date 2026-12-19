@@ -101,9 +101,22 @@
 	 */
 	onMount(() => {
 		void appBootstrap.restore();
+		void windowState.syncTransparency();
 		updateState.start();
 
 		return () => updateState.stop();
+	});
+
+	$effect(() => {
+		if (windowState.isTransparencyActive) {
+			document.documentElement.dataset.transparency = 'true';
+		} else {
+			delete document.documentElement.dataset.transparency;
+		}
+
+		return () => {
+			delete document.documentElement.dataset.transparency;
+		};
 	});
 
 	/**

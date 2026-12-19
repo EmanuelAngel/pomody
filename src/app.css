@@ -145,6 +145,37 @@
 	--radius: 0.625rem;
 }
 
+html[data-transparency='true'] {
+	background-color: transparent;
+}
+
+[data-transparency='true'] {
+	--background: rgba(25, 23, 36, 0.52);
+	--bg-base: rgba(25, 23, 36, 0.52);
+	--bg-surface: rgba(31, 29, 46, 0.68);
+	--bg-overlay: rgba(38, 35, 58, 0.78);
+	--card: rgba(31, 29, 46, 0.68);
+	--popover: rgba(31, 29, 46, 0.88);
+}
+
+[data-theme='dawn'][data-transparency='true'] {
+	--background: rgba(250, 244, 237, 0.58);
+	--bg-base: rgba(250, 244, 237, 0.58);
+	--bg-surface: rgba(255, 250, 243, 0.72);
+	--bg-overlay: rgba(242, 233, 225, 0.82);
+	--card: rgba(255, 250, 243, 0.72);
+	--popover: rgba(255, 250, 243, 0.9);
+}
+
+[data-theme='oled'][data-transparency='true'] {
+	--background: rgba(0, 0, 0, 0.58);
+	--bg-base: rgba(0, 0, 0, 0.58);
+	--bg-surface: rgba(14, 13, 21, 0.72);
+	--bg-overlay: rgba(23, 21, 35, 0.82);
+	--card: rgba(14, 13, 21, 0.72);
+	--popover: rgba(14, 13, 21, 0.9);
+}
+
 /*
 	Motion foundation — theme-independent.
 
