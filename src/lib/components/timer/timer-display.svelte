@@ -127,13 +127,13 @@
 		Session chip. The row is always there, so the clock never moves when a session starts
 		or ends; the chip only exists while a session plan is active.
 	-->
-	<div class="mt-3 grid h-5 place-items-center sm:mt-4">
+	<div class="mt-3 grid h-6 place-items-center sm:mt-4">
 		{#if session !== null}
 			<Badge
-				variant="outline"
+				variant="secondary"
 				data-session-chip
-				class="tabular-nums"
-				style="color: {modeTextColor}; border-color: color-mix(in srgb, {modeColor} 45%, transparent);"
+				class="h-6 px-3 text-[0.65rem] font-semibold tracking-[0.2em] uppercase tabular-nums sm:text-xs"
+				style="color: {modeTextColor}; background-color: color-mix(in srgb, {modeColor} 12%, transparent);"
 			>
 				{t.timer_session_chip({ current: session.current, total: session.total })}
 			</Badge>

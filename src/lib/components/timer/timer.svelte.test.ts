@@ -225,7 +225,7 @@ describe('TimerDisplay session chip (Client Browser)', () => {
 
 		const chip = screen.container.querySelector('[data-session-chip]');
 		expect(chip).not.toBeNull();
-		expect(chip?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Session · block 2/4');
+		expect(chip?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Session · 2/4');
 
 		const dots = screen.container.querySelector('[role="status"]');
 		expect(dots!.compareDocumentPosition(chip!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -253,7 +253,7 @@ describe('TimerDisplay session chip (Client Browser)', () => {
 					.querySelector('[data-session-chip]')
 					?.textContent?.replace(/\s+/g, ' ')
 					.trim()
-			).toBe('Sesión · bloque 1/4');
+			).toBe('Sesión · 1/4');
 		} finally {
 			localeState.setLocale('en');
 		}
@@ -274,7 +274,7 @@ describe('TimerDisplay session chip (Client Browser)', () => {
 				.querySelector('[data-session-chip]')
 				?.textContent?.replace(/\s+/g, ' ')
 				.trim()
-		).toBe('Session · block 1/4');
+		).toBe('Session · 1/4');
 
 		await planning.endSession();
 		await tick();

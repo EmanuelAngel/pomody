@@ -6,7 +6,7 @@ Forecast: 2 tasks. T1: session chip on the timer face. T2: session-end notice + 
 ## Specs
 
 - **S1**: "Cuando hay una sesion activa lo diga, y sino no." The timer face shows a chip only while a session plan is active (`planning.isSessionActive`). No chip otherwise: no "Foco libre", no "Sesion completada".
-- **S2**: The chip sits "debajo de los circulitos de rondas" (inside the arc), in a reserved row so the clock never jumps when a session starts or ends. Text: "Sesion · bloque N/M" (es "Sesión · bloque N/M"). It is not shown in the Mini-Player ("el mini player ya tiene bastante informacion").
+- **S2**: The chip sits "debajo de los circulitos de rondas" (inside the arc), in a reserved row so the clock never jumps when a session starts or ends. Text: "Session · N/M" (es "Sesión · N/M"); the word "block" was dropped at the user's request (L5). It is not shown in the Mini-Player ("el mini player ya tiene bastante informacion").
 - **S3**: N/M count focus blocks only (plan breaks are separate blocks: 4 focus = 7 blocks). N is the focus block being run, or just finished while on a break.
 - **S4**: When a session ends naturally, announce it: title "Sesión completada", body "Hiciste 4 bloques de foco · 1 h 40 min" (partial: "Hiciste 3 de 4 bloques de foco · 1 h 15 min"), in es and en. It reuses the block-end channels and rules (OS notification + persistent toast, only when the window is unattended, not in Mini-Player, same Behavior switch). The regular "next phase" block notice is NOT shown for the final block.
 - **S5**: A distinct session-end chime (longer rising arpeggio resolving to the octave) plays INSTEAD of the last block's chime, under the existing `soundEnabled`. No new settings.
@@ -23,3 +23,4 @@ Forecast: 2 tasks. T1: session chip on the timer face. T2: session-end notice + 
 - **L2** (user): "3. debajo de los circulitos de rondas 4. b 5. No, el mini player ya tiene bastante informacion" (Q1, Q6, Q7 accepted).
 - **L3** (user): "solo me importa que cuando hay una sesion activa lo diga, y sino no." / "hacé lo que quieras" for the remaining questions.
 - **L4** (worker): `endsSession` records its answer per event object (identity), not by timestamp: two completions in the same millisecond collided, and the plan advancing past a break made the break read as the last block.
+- **L5** (user): "SIN 'BLOCK'" — drop the word "block"/"bloque" from the chip. Also asked whether the chip fits the app identity; it was restyled (tinted pill, no border, uppercase tracked text).

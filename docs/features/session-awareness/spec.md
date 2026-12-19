@@ -10,7 +10,7 @@ Pomody tiene dos formas de correr el timer: foco libre y una **sesión** (un `Se
 
 ## 2. Indicador de sesión
 
-Un chip bajo los circulitos de ronda, dentro del arco del timer: **«Sesión · bloque 2/4»**.
+Un chip bajo los circulitos de ronda, dentro del arco del timer: **«Sesión · 2/4»**.
 
 | Condición                                 | Chip |
 | ----------------------------------------- | ---- |
