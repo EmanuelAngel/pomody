@@ -6,8 +6,8 @@ Forecast: 2 tasks. T1: session chip on the timer face. T2: session-end notice + 
 ## Specs
 
 - **S1**: "Cuando hay una sesion activa lo diga, y sino no." The timer face shows a chip only while a session plan is active (`planning.isSessionActive`). No chip otherwise: no "Foco libre", no "Sesion completada".
-- **S2**: The chip sits "debajo de los circulitos de rondas" (inside the arc), in a reserved row so the clock never jumps when a session starts or ends. Superseded by L5-L7: the marker is the Planning icon (`ListChecks`) with a tooltip "You're in a session" / "Estás en una sesión"; the round dots count the session's focus blocks. It is not shown in the Mini-Player ("el mini player ya tiene bastante informacion").
-- **S3**: N/M count focus blocks only (plan breaks are separate blocks: 4 focus = 7 blocks). N is the focus block being run, or just finished while on a break.
+- **S2**: The chip sits "debajo de los circulitos de rondas" (inside the arc), in a reserved row so the clock never jumps when a session starts or ends. Superseded by L5-L7: the marker is the Planning icon (`ListChecks`) with a tooltip "You're in a session" / "Estás en una sesión". The round dots stay as they were (cycle rounds). It is not shown in the Mini-Player ("el mini player ya tiene bastante informacion").
+- **S3**: Dropped: no progress numbers anywhere; `sessionProgress` remains only to tell whether a session is active.
 - **S4**: When a session ends naturally, announce it: title "Sesión completada", body "Hiciste 4 bloques de foco · 1 h 40 min" (partial: "Hiciste 3 de 4 bloques de foco · 1 h 15 min"), in es and en. It reuses the block-end channels and rules (OS notification + persistent toast, only when the window is unattended, not in Mini-Player, same Behavior switch). The regular "next phase" block notice is NOT shown for the final block.
 - **S5**: A distinct session-end chime (longer rising arpeggio resolving to the octave) plays INSTEAD of the last block's chime, under the existing `soundEnabled`. No new settings.
 - **S6**: Out of scope: the plan cadence that persists into user settings after a session, and the no-op `pause()` on the last block. Tracked in a separate issue.
@@ -26,3 +26,4 @@ Forecast: 2 tasks. T1: session chip on the timer face. T2: session-end notice + 
 - **L5** (user): "SIN 'BLOCK'" — drop the word "block"/"bloque" from the chip. Also asked whether the chip fits the app identity; it was restyled (tinted pill, no border, uppercase tracked text).
 - **L6** (user): "¿qué tan complejo sería hacer que los circulitos no sean solo hasta el long break, sino todos los bloques de la sesión?" then "ok, hacelo y si me gusta lo hacemos asi".
 - **L7** (user): "No me gusto. Mejor que en lugar de decir 'sesion', que sea el ícono de planificacion con un tooltip 'estas en una sesion', hacelo rapido".
+- **L8** (user): icon too small vs the other icons (now 18px, stroke 1.75, like the header) and "reverti lo de los circulos, a como estaba antes".

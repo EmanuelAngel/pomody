@@ -10,7 +10,7 @@ Pomody tiene dos formas de correr el timer: foco libre y una **sesión** (un `Se
 
 ## 2. Indicador de sesión
 
-Un chip con el ícono de Planning (`ListChecks`) bajo los circulitos de ronda, dentro del arco del timer, con un tooltip **«Estás en una sesión»**; los circulitos pasan a contar los bloques de foco de la sesión, no las rondas del ciclo.
+Un chip con el ícono de Planning (`ListChecks`) bajo los circulitos de ronda, dentro del arco del timer, con un tooltip **«Estás en una sesión»**. Los circulitos no cambian: siguen siendo las rondas del ciclo.
 
 | Condición                                 | Ícono |
 | ----------------------------------------- | ----- |
@@ -20,7 +20,6 @@ Un chip con el ícono de Planning (`ListChecks`) bajo los circulitos de ronda, d
 | Mini-Player                               | No    |
 
 - No existe un estado «Foco libre» ni «Sesión completada»: el ícono está o no está.
-- Con sesión activa los **circulitos cuentan los bloques de foco de la sesión** (uno por foco, hasta 24), en vez de las rondas hasta el descanso largo. Un plan lista sus descansos como bloques propios (4 focos son 7 bloques), pero el usuario piensa en focos. El foco en curso es el circulito con aro; durante el descanso que le sigue, ese foco ya figura como hecho. Pasados 10 circulitos se achican para seguir en una sola fila. Sin sesión, los circulitos siguen siendo las rondas del ciclo.
 - La fila del ícono tiene alto fijo y siempre está reservada: el reloj no se mueve al empezar o terminar una sesión.
 
 ### Arquitectura
@@ -28,7 +27,7 @@ Un chip con el ícono de Planning (`ListChecks`) bajo los circulitos de ronda, d
 ```text
 src/lib/
 ├── state/planning.svelte.ts                    # sessionProgress: { current, total } | null
-├── components/timer/timer-display.svelte       # prop `session`: circulitos por foco + ícono con SimpleTooltip
+├── components/timer/timer-display.svelte       # prop `session`: chip con ícono + SimpleTooltip
 ├── components/timer/timer.svelte               # pasa planningState.sessionProgress
 └── messages/{en,es}.json                       # timer_session_chip
 ```

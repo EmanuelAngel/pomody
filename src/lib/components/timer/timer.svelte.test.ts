@@ -288,60 +288,6 @@ describe('TimerDisplay session chip (Client Browser)', () => {
 		expect(screen.container.querySelector('[data-session-chip]')).toBeNull();
 	});
 
-	describe('round dots follow the session', () => {
-		/** Tells the three dot styles apart: done (filled), active (ringed) and upcoming (dim track). */
-		function dotCounts(container: Element) {
-			const dots = [...container.querySelectorAll('[role="status"] span')];
-			const upcoming = dots.filter((dot) => dot.className.includes('bg-border/80')).length;
-			const active = dots.filter((dot) => dot.className.includes('border-2')).length;
-
-			return { total: dots.length, upcoming, active, done: dots.length - upcoming - active };
-		}
-
-		it('draws one dot per focus block of the session instead of the cycle length', async () => {
-			const screen = await render(TimerDisplay, {
-				...base,
-				currentRound: 3,
-				session: { current: 2, total: 6 }
-			});
-
-			expect(dotCounts(screen.container)).toEqual({ total: 6, done: 1, active: 1, upcoming: 4 });
-		});
-
-		it('keeps the finished focus block filled while on the break after it', async () => {
-			const screen = await render(TimerDisplay, {
-				...base,
-				mode: 'shortBreak',
-				session: { current: 2, total: 6 }
-			});
-
-			expect(dotCounts(screen.container)).toEqual({ total: 6, done: 2, active: 0, upcoming: 4 });
-		});
-
-		it('keeps the cycle dots when there is no session', async () => {
-			const screen = await render(TimerDisplay, { ...base, currentRound: 3, session: null });
-
-			expect(dotCounts(screen.container)).toEqual({ total: 4, done: 2, active: 1, upcoming: 1 });
-		});
-
-		it('fits a 24-block session on one row without growing the dots row', async () => {
-			const free = await render(TimerDisplay, { ...base, session: null });
-			const freeHeight = free.container
-				.querySelector('[role="status"]')!
-				.getBoundingClientRect().height;
-
-			const long = await render(TimerDisplay, { ...base, session: { current: 1, total: 24 } });
-			const row = long.container.querySelector('[role="status"]')!;
-			const tops = new Set(
-				[...row.querySelectorAll('span')].map((dot) => Math.round(dot.getBoundingClientRect().top))
-			);
-
-			expect(dotCounts(long.container).total).toBe(24);
-			expect(tops.size).toBe(1);
-			expect(row.getBoundingClientRect().height).toBe(freeHeight);
-		});
-	});
-
 	it('keeps the row height with and without a session so the clock never jumps', async () => {
 		const without = await render(TimerDisplay, { ...base, session: null });
 		const withoutHeight = without.container.getBoundingClientRect().height;
