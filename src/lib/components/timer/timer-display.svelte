@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { TimerMode } from '$lib/domain/timer/timer-fsm';
 	import { t } from '$lib/state/locale.svelte';
-	import { badgeVariants } from '$lib/components/ui/badge';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import SimpleTooltip from '$lib/components/common/simple-tooltip.svelte';
 	import type { SessionProgress } from '$lib/state/planning.svelte';
@@ -131,7 +130,7 @@
 		Session marker: the Planning icon, with a tooltip. The row is always there, so the clock
 		never moves when a session starts or ends; the icon only exists while a session is active.
 	-->
-	<div class="mt-3 grid h-9 place-items-center sm:mt-4">
+	<div class="mt-3 grid h-6 place-items-center sm:mt-4">
 		{#if session !== null}
 			<SimpleTooltip text={label} side="bottom">
 				{#snippet children({ props })}
@@ -140,14 +139,10 @@
 						data-session-chip
 						type="button"
 						aria-label={label}
-						class={badgeVariants({
-							variant: 'secondary',
-							class:
-								'h-9 cursor-default px-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
-						})}
-						style="color: {modeTextColor}; background-color: color-mix(in srgb, {modeColor} 12%, transparent);"
+						class="inline-flex h-5 shrink-0 cursor-default items-center rounded-full border border-transparent px-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+						style="color: {modeTextColor}; background-color: color-mix(in srgb, {modeColor} 15%, transparent);"
 					>
-						<ListChecks class="size-5" aria-hidden="true" />
+						<ListChecks class="size-3 shrink-0" aria-hidden="true" />
 					</button>
 				{/snippet}
 			</SimpleTooltip>
