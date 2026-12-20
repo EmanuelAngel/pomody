@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Layers from '@lucide/svelte/icons/layers';
+	import ChartGantt from '@lucide/svelte/icons/chart-gantt';
 	import Check from '@lucide/svelte/icons/check';
 	import Info from '@lucide/svelte/icons/info';
 	import * as Tooltip from '$lib/components/ui/tooltip';
@@ -97,7 +97,7 @@
 		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 			<div class="flex items-center gap-2.5">
 				<div class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-					<Layers class="size-4" />
+					<ChartGantt class="size-4" />
 				</div>
 				<div>
 					<h3 class="text-sm font-semibold tracking-tight text-foreground sm:text-base">
