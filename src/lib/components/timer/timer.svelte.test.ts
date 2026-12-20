@@ -295,6 +295,23 @@ describe('TimerDisplay session chip (Client Browser)', () => {
 
 		expect(withSession.container.getBoundingClientRect().height).toBe(withoutHeight);
 	});
+
+	it('positions the session chip out of flow below the round dots without reserving vertical space', async () => {
+		const screen = await render(TimerDisplay, { ...base, session: { current: 1, total: 4 } });
+
+		const display = screen.container.firstElementChild as HTMLElement;
+		const dots = screen.container.querySelector('[role="status"]') as HTMLElement;
+		const chip = screen.container.querySelector('[data-session-chip]') as HTMLElement;
+		const chipWrapper = chip.parentElement as HTMLElement;
+
+		const displayRect = display.getBoundingClientRect();
+		const dotsRect = dots.getBoundingClientRect();
+		const chipRect = chip.getBoundingClientRect();
+
+		expect(getComputedStyle(chipWrapper).position).toBe('absolute');
+		expect(chipRect.top).toBeGreaterThanOrEqual(dotsRect.bottom);
+		expect(Math.abs(displayRect.bottom - dotsRect.bottom)).toBeLessThan(1);
+	});
 });
 
 describe('TimerControls & Zen Mode (Client Browser)', () => {

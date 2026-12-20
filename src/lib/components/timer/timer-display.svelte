@@ -74,7 +74,7 @@
 	const label = $derived(t.timer_session_chip());
 </script>
 
-<div class="flex flex-col items-center justify-center text-center">
+<div class="relative flex flex-col items-center justify-center text-center">
 	<!-- Mode label above time -->
 	<span
 		class="mb-2 text-xs font-semibold tracking-[0.25em] uppercase transition-colors duration-300 sm:text-sm"
@@ -127,11 +127,13 @@
 	</div>
 
 	<!--
-		Session marker: the Planning icon, with a tooltip. The row is always there, so the clock
-		never moves when a session starts or ends; the icon only exists while a session is active.
+		Session marker: the Planning icon, with a tooltip. Taken out of flex flow so the mode
+		label, clock, and round dots stay optically centered inside the arc with zero layout shift.
 	-->
-	<div class="mt-3 grid h-6 place-items-center sm:mt-4">
-		{#if session !== null}
+	{#if session !== null}
+		<div
+			class="pointer-events-auto absolute top-full left-1/2 mt-3 flex -translate-x-1/2 items-center justify-center sm:mt-4"
+		>
 			<SimpleTooltip text={label} side="bottom">
 				{#snippet children({ props })}
 					<button
@@ -146,6 +148,6 @@
 					</button>
 				{/snippet}
 			</SimpleTooltip>
-		{/if}
-	</div>
+		</div>
+	{/if}
 </div>
