@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import Activity from '@lucide/svelte/icons/activity';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import PersonStanding from '@lucide/svelte/icons/person-standing';
+	import Waves from '@lucide/svelte/icons/waves';
 	import Droplet from '@lucide/svelte/icons/droplet';
 	import Plus from '@lucide/svelte/icons/plus';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
@@ -89,13 +89,13 @@
 			id: 'physical' as const,
 			label: t.break_category_physical(),
 			count: counts.physical,
-			icon: Activity
+			icon: PersonStanding
 		},
 		{
 			id: 'mindful' as const,
 			label: t.break_category_mindful(),
 			count: counts.mindful,
-			icon: Sparkles
+			icon: Waves
 		},
 		{
 			id: 'hydration' as const,

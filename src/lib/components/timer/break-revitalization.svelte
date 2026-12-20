@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import * as Popover from '$lib/components/ui/popover';
-	import Activity from '@lucide/svelte/icons/activity';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import PersonStanding from '@lucide/svelte/icons/person-standing';
+	import Waves from '@lucide/svelte/icons/waves';
 	import Droplet from '@lucide/svelte/icons/droplet';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Shuffle from '@lucide/svelte/icons/shuffle';
@@ -87,9 +87,9 @@
 			)}
 		>
 			{#if activeActivity.category === 'physical'}
-				<Activity class="size-3 shrink-0" />
+				<PersonStanding class="size-3 shrink-0" />
 			{:else if activeActivity.category === 'mindful'}
-				<Sparkles class="size-3 shrink-0" />
+				<Waves class="size-3 shrink-0" />
 			{:else if activeActivity.category === 'hydration'}
 				<Droplet class="size-3 shrink-0" />
 			{/if}

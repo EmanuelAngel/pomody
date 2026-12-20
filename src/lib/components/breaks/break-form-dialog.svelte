@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import Activity from '@lucide/svelte/icons/activity';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import PersonStanding from '@lucide/svelte/icons/person-standing';
+	import Waves from '@lucide/svelte/icons/waves';
 	import Droplet from '@lucide/svelte/icons/droplet';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import * as Field from '$lib/components/ui/field';
@@ -229,7 +229,7 @@
 							aria-label={t.break_category_physical()}
 							class="data-[state=on]:border-accent-gold/60 data-[state=on]:bg-accent-gold/20 data-[state=on]:text-accent-gold"
 						>
-							<Activity data-icon="inline-start" />
+							<PersonStanding data-icon="inline-start" />
 							<span>{t.break_category_physical()}</span>
 						</ToggleGroup.Item>
 						<ToggleGroup.Item
@@ -237,7 +237,7 @@
 							aria-label={t.break_category_mindful()}
 							class="data-[state=on]:border-accent-iris/60 data-[state=on]:bg-accent-iris/20 data-[state=on]:text-accent-iris"
 						>
-							<Sparkles data-icon="inline-start" />
+							<Waves data-icon="inline-start" />
 							<span>{t.break_category_mindful()}</span>
 						</ToggleGroup.Item>
 						<ToggleGroup.Item

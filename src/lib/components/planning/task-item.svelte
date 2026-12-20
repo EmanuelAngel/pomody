@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Pin from '@lucide/svelte/icons/pin';
-	import Trash from '@lucide/svelte/icons/trash';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
 	import { Button } from '$lib/components/ui/button';
@@ -107,7 +107,7 @@
 						onclick={() => ondelete?.(task.id)}
 						class="text-muted-foreground/40 hover:bg-destructive/10 hover:text-destructive"
 					>
-						<Trash class="size-3.5" />
+						<Trash2 class="size-3.5" />
 					</Button>
 				{/snippet}
 			</SimpleTooltip>
@@ -220,7 +220,7 @@
 						onclick={() => ondelete?.(task.id)}
 						class="text-muted-foreground/50 hover:bg-destructive/10 hover:text-destructive"
 					>
-						<Trash class="size-3.5" />
+						<Trash2 class="size-3.5" />
 					</Button>
 				{/snippet}
 			</SimpleTooltip>

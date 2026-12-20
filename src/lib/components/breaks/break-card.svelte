@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
-	import Activity from '@lucide/svelte/icons/activity';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import PersonStanding from '@lucide/svelte/icons/person-standing';
+	import Waves from '@lucide/svelte/icons/waves';
 	import Droplet from '@lucide/svelte/icons/droplet';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -64,9 +64,9 @@
 					class={cn('text-[10px] tracking-wide uppercase', categoryBadgeClasses[activity.category])}
 				>
 					{#if activity.category === 'physical'}
-						<Activity data-icon="inline-start" />
+						<PersonStanding data-icon="inline-start" />
 					{:else if activity.category === 'mindful'}
-						<Sparkles data-icon="inline-start" />
+						<Waves data-icon="inline-start" />
 					{:else if activity.category === 'hydration'}
 						<Droplet data-icon="inline-start" />
 					{/if}

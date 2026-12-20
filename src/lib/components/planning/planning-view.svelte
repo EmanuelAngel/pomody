@@ -15,7 +15,7 @@
 	import { t } from '$lib/state/locale.svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ListTodo from '@lucide/svelte/icons/list-todo';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import BatteryCharging from '@lucide/svelte/icons/battery-charging';
 	import * as ToggleGroup from '$lib/components/ui/toggle-group';
 	import PlanningTimeline from './planning-timeline.svelte';
 	import TaskBacklog from './task-backlog.svelte';
@@ -162,7 +162,7 @@
 						aria-label={t.planning_segment_breaks()}
 						class="flex items-center justify-center gap-2 rounded-md py-1.5 text-xs font-medium transition-all hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-xs"
 					>
-						<Sparkles class="size-3.5 text-accent-iris" />
+						<BatteryCharging class="size-3.5 text-accent-iris" />
 						<span>{t.planning_segment_breaks()}</span>
 					</ToggleGroup.Item>
 				</ToggleGroup.Root>
