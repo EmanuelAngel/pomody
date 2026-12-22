@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.32.1](https://github.com/EmanuelAngel/pomody/compare/pomody-v0.32.0...pomody-v0.32.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **timer:** align break revitalization pill padding concentrically ([#269](https://github.com/EmanuelAngel/pomody/issues/269)) ([ba60d19](https://github.com/EmanuelAngel/pomody/commit/ba60d1988dbce42a566615f17e563cf08ccae6d4))
+* **timer:** keep session chip out of flex flow to preserve clock centering ([#268](https://github.com/EmanuelAngel/pomody/issues/268)) ([c8e45e6](https://github.com/EmanuelAngel/pomody/commit/c8e45e63d04765851d2ff15c0bfde06fbb2729f1))
+
 ## [0.32.0](https://github.com/EmanuelAngel/pomody/compare/pomody-v0.31.0...pomody-v0.32.0) (2026-12-19)
 
 
