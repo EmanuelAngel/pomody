@@ -60,6 +60,11 @@ describe('BreakRevitalization (Client Browser)', () => {
 		await expect
 			.element(screen.getByRole('button', { name: 'Shuffle break activity' }))
 			.not.toBeInTheDocument();
+
+		const trigger = screen.container.querySelector('[data-slot="break-revitalization"]');
+		expect(trigger?.className).toContain('px-3');
+		expect(trigger?.className).not.toContain('pl-1.5');
+		expect(trigger?.className).not.toContain('pr-1');
 	});
 
 	it('renders physical activity with gold accent badge, icon and title', async () => {
@@ -85,9 +90,12 @@ describe('BreakRevitalization (Client Browser)', () => {
 		expect(badge?.className).not.toContain('border-accent-gold');
 
 		// The informational badge is borderless, but the interactive trigger pill it
-		// lives in keeps its border affordance.
+		// lives in keeps its border affordance and concentric horizontal padding.
 		const trigger = screen.container.querySelector('[data-slot="break-revitalization"]');
 		expect(trigger?.className).toContain('border-border/40');
+		expect(trigger?.className).toContain('pl-1.5');
+		expect(trigger?.className).toContain('pr-1');
+		expect(trigger?.className).not.toContain('px-3');
 	});
 
 	it('renders mindful activity with iris accent badge', async () => {
